@@ -3,7 +3,8 @@ import { pack } from './level.js';
 
 /**
  * Niveau 2 : le désert.
- * Défilement un peu plus rapide, plus de coureurs, tourelles sur le sable.
+ * Défilement un peu plus rapide, plus de coureurs, tourelles sur le sable
+ * et jeeps qui foncent en zigzag.
  * Boss : 80 HP.
  */
 export const LEVEL2 = {
@@ -19,5 +20,6 @@ export const LEVEL2 = {
     [580, 'soldier', 140], [640, 'runner', 40], [700, 'turret', 60, 'ground'],
     [760, 'soldier', 200], [820, 'runner', 120], [880, 'soldier', 60],
     [940, 'runner', 170], [1000, 'turret', 120, 'ground'],
+    [340, 'jeep', 60], [740, 'jeep', 170], [1080, 'jeep', 100],
   ]),
 };

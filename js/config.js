@@ -70,11 +70,35 @@ export const PICKUP = {
   LIFE_WEIGHT: 0.15, // poids relatif du pickup vie (rare) parmi les drops
 };
 
+/** Comportement du jeep ennemi (véhicule rapide). */
+export const JEEP = {
+  W: 14,
+  H: 12,
+  HP: 4,
+  SPEED: 45,                        // descente en px/s
+  WOBBLE: 30,                       // amplitude du zigzag horizontal (px/s)
+  FIRE_INTERVAL: [1.2, 2.0],        // plage aléatoire entre deux tirs (s)
+  BULLET_SPEED: 120,
+};
+
+/** Comportement du tank ennemi (véhicule lourd). */
+export const TANK = {
+  W: 16,
+  H: 14,
+  HP: 12,
+  SPEED: 18,                        // avance lentement (px/s)
+  FIRE_INTERVAL: [1.8, 2.6],        // plage aléatoire entre deux salves (s)
+  BULLET_SPEED: 100,
+  SPREAD: 0.25,                     // demi-angle de l'éventail de 3 balles (radians)
+};
+
 /** Points rapportés par type d'ennemi vaincu. */
 export const SCORES = {
   runner: 50,
   soldier: 100,
   turret: 200,
+  jeep: 300,
+  tank: 500,
   boss: 5000,
 };
 

@@ -3,7 +3,8 @@ import { pack } from './level.js';
 
 /**
  * Niveau 3 : la ville.
- * Soldats en rangs (plusieurs au même y), tourelles postées entre les blocs.
+ * Soldats en rangs (plusieurs au même y), tourelles postées entre les blocs,
+ * jeeps dans les rues et un tank.
  * Boss : 100 HP.
  */
 export const LEVEL3 = {
@@ -21,5 +22,6 @@ export const LEVEL3 = {
     [680, 'runner', 40], [680, 'runner', 200],
     [800, 'soldier', 60], [800, 'soldier', 160], [860, 'turret', 120, 'ground'],
     [980, 'soldier', 100], [1040, 'runner', 30],
+    [380, 'jeep', 200], [920, 'tank', 60],
   ]),
 };

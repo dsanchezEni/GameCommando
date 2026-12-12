@@ -65,6 +65,46 @@ const GRENADE = [
 ];
 
 /**
+ * Jeep vue de dessus (14x12) : roues (k) sur les côtés, caisse (d) olive,
+ * pare-brise (w) clair à l'avant (en haut).
+ */
+const JEEP = [
+  '.kk........kk.',
+  'kkddddddddddkk',
+  '..kwwddddwwk..',
+  '..kddddddddk..',
+  '..kddddddddk..',
+  '..kddddddddk..',
+  '..kddddddddk..',
+  '..kddddddddk..',
+  '..kwwddddwwk..',
+  '..kddddddddk..',
+  'kkddddddddddkk',
+  '.kk........kk.',
+];
+
+/**
+ * Tank vu de dessus (16x14) : chenilles (k), caisse (d), tourelle (c)
+ * au centre, canon (n) pointé vers le haut.
+ */
+const TANK = [
+  '.......nn.......',
+  '......nnnn......',
+  '..kkkkkkkkkkkk..',
+  '.kkddddddddddkk.',
+  '.kddddddddddddk.',
+  '.kddccccccddddk.',
+  '.kddccccccddddk.',
+  '.kddddddddddddk.',
+  '.kddccccccddddk.',
+  '.kddccccccddddk.',
+  '.kddddddddddddk.',
+  '.kddddddddddddk.',
+  '.kkddddddddddkk.',
+  '..kkkkkkkkkkkk..',
+];
+
+/**
  * Palettes du personnage joueur, une par joueur :
  * J1 en kaki/vert (comme le commando original), J2 en bleu.
  */
@@ -102,6 +142,14 @@ export const SPRITES = {
   grenade: {
     rows: GRENADE,
     palette: { m: '#2e4a1e' },
+  },
+  jeep: {
+    rows: JEEP,
+    palette: { k: '#1c1c1c', d: '#5a6e2e', w: '#c8d6c0' },
+  },
+  tank: {
+    rows: TANK,
+    palette: { k: '#1c1c1c', d: '#4a5240', c: '#6e7a5a', n: '#2c2c2c' },
   },
 };
 

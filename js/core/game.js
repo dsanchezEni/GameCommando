@@ -6,6 +6,8 @@ import { Player } from '../entities/player.js';
 import { Soldier } from '../entities/enemies/soldier.js';
 import { Runner } from '../entities/enemies/runner.js';
 import { Turret } from '../entities/enemies/turret.js';
+import { Jeep } from '../entities/enemies/jeep.js';
+import { Tank } from '../entities/enemies/tank.js';
 import { Pickup, randomPickupKind } from '../entities/pickup.js';
 import { createLevel, LEVEL_COUNT } from '../levels/index.js';
 
@@ -324,6 +326,8 @@ export class Game {
     if (type === 'soldier') enemy = new Soldier(x, y);
     else if (type === 'runner') enemy = new Runner(x, y);
     else if (type === 'turret') enemy = new Turret(x, y);
+    else if (type === 'jeep') enemy = new Jeep(x, y);
+    else if (type === 'tank') enemy = new Tank(x, y);
     if (enemy) this.addEntity(enemy);
   }
 

@@ -3,7 +3,8 @@ import { pack } from './level.js';
 
 /**
  * Niveau 6 : la forteresse finale.
- * Le niveau le plus long et le plus dense, défilement le plus rapide.
+ * Le niveau le plus long et le plus dense, défilement le plus rapide,
+ * défendu par jeeps et tanks en nombre.
  * Boss : 200 HP. Sa défaite déclenche l'écran de victoire.
  */
 export const LEVEL6 = {
@@ -21,5 +22,6 @@ export const LEVEL6 = {
     [850, 'runner', 70], [910, 'soldier', 160], [970, 'runner', 30],
     [1030, 'soldier', 90], [1090, 'turret', 130, 'ground'], [1150, 'runner', 200],
     [1210, 'soldier', 50], [1270, 'soldier', 190], [1330, 'runner', 120],
+    [340, 'jeep', 180], [700, 'tank', 60], [1010, 'jeep', 220], [1290, 'tank', 110],
   ]),
 };

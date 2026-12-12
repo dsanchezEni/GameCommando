@@ -3,7 +3,8 @@ import { pack } from './level.js';
 
 /**
  * Niveau 5 : les cols enneigés.
- * Beaucoup de coureurs rapides, tourelles disséminées dans la neige.
+ * Beaucoup de coureurs rapides, tourelles disséminées dans la neige,
+ * jeeps fonçant dans les virages et un tank lourd.
  * Boss : 150 HP.
  */
 export const LEVEL5 = {
@@ -20,5 +21,6 @@ export const LEVEL5 = {
     [820, 'runner', 60], [880, 'runner', 160], [950, 'soldier', 30],
     [1020, 'turret', 200, 'ground'], [1090, 'runner', 100], [1160, 'soldier', 150],
     [1230, 'runner', 40], [1300, 'soldier', 210],
+    [340, 'jeep', 200], [860, 'jeep', 60], [1260, 'tank', 120],
   ]),
 };
