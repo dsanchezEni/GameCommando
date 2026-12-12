@@ -6,7 +6,7 @@ import { Player } from '../entities/player.js';
 import { Soldier } from '../entities/enemies/soldier.js';
 import { Runner } from '../entities/enemies/runner.js';
 import { Turret } from '../entities/enemies/turret.js';
-import { LEVELS } from '../levels/index.js';
+import { createLevel, LEVEL_COUNT } from '../levels/index.js';
 
 /** Durée de l'écran d'intro entre deux niveaux (secondes). */
 const INTRO_DURATION = 2;
@@ -24,8 +24,8 @@ export class Game {
     this.highScores = highScores;
     this.state = 'title'; // title | levelintro | playing | paused | gameover | levelclear | victory | nameentry
     this.levelIndex = 0;
-    this.levelCount = LEVELS.length;
-    this.level = LEVELS[0];
+    this.levelCount = LEVEL_COUNT;
+    this.level = createLevel(0);
     this.camera = new Camera(this.level.height);
     this.players = [];
     this.entities = [];
@@ -63,10 +63,10 @@ export class Game {
     this.enterIntro();
   }
 
-  /** Charge le niveau d'indice donné en conservant joueurs, scores et vies. */
+  /** Charge le niveau d'indice donné (instance neuve) en conservant joueurs, scores et vies. */
   loadLevel(index) {
     this.levelIndex = index;
-    this.level = LEVELS[index];
+    this.level = createLevel(index);
     this.camera = new Camera(this.level.height);
     this.entities = this.players.slice();
     this.boss = null;

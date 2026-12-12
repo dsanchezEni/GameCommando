@@ -6,5 +6,15 @@ import { LEVEL4 } from './level4.js';
 import { LEVEL5 } from './level5.js';
 import { LEVEL6 } from './level6.js';
 
-/** Les 6 niveaux du jeu, dans l'ordre de progression. */
-export const LEVELS = [LEVEL1, LEVEL2, LEVEL3, LEVEL4, LEVEL5, LEVEL6].map((cfg) => new Level(cfg));
+/** Configurations des 6 niveaux, dans l'ordre de progression. */
+export const LEVEL_CONFIGS = [LEVEL1, LEVEL2, LEVEL3, LEVEL4, LEVEL5, LEVEL6];
+
+export const LEVEL_COUNT = LEVEL_CONFIGS.length;
+
+/**
+ * Crée une instance de niveau neuve (spawns non consommés, boss non spawné).
+ * Indispensable à chaque chargement : ne jamais réutiliser une instance jouée.
+ */
+export function createLevel(index) {
+  return new Level(LEVEL_CONFIGS[index]);
+}
