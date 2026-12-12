@@ -92,11 +92,21 @@ export const TANK = {
   SPREAD: 0.25,                     // demi-angle de l'éventail de 3 balles (radians)
 };
 
+/** Comportement du bunker destructible (fortification fixe au sol). */
+export const BUNKER = {
+  W: 16,
+  H: 12,
+  HP: 8,                        // destructible après plusieurs tirs
+  FIRE_INTERVAL: [1.6, 2.4],    // plage aléatoire entre deux tirs aimed (s)
+  BULLET_SPEED: 105,
+};
+
 /** Points rapportés par type d'ennemi vaincu. */
 export const SCORES = {
   runner: 50,
   soldier: 100,
   turret: 200,
+  bunker: 150, // bunker détruit
   jeep: 300,
   tank: 500,
   boss: 5000,

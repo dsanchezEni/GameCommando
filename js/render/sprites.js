@@ -84,6 +84,25 @@ const JEEP = [
 ];
 
 /**
+ * Bunker (16x12) : sacs de sable (s) formant un abri autour du poste de tir
+ * (b), avec le canon (n) qui dépasse vers le haut.
+ */
+const BUNKER = [
+  '.......nn.......',
+  '......nnnn......',
+  '..ssssssssssss..',
+  '.sbbbbbbbbbbbbs.',
+  '.sbbbbbbbbbbbbs.',
+  '.sbbbbbbbbbbbbs.',
+  '.sbbbbbbbbbbbbs.',
+  '.sbbbbbbbbbbbbs.',
+  '.sbbbbbbbbbbbbs.',
+  '..ssssssssssss..',
+  '.ssssssssssssss.',
+  '................',
+];
+
+/**
  * Tank vu de dessus (16x14) : chenilles (k), caisse (d), tourelle (c)
  * au centre, canon (n) pointé vers le haut.
  */
@@ -150,6 +169,10 @@ export const SPRITES = {
   tank: {
     rows: TANK,
     palette: { k: '#1c1c1c', d: '#4a5240', c: '#6e7a5a', n: '#2c2c2c' },
+  },
+  bunker: {
+    rows: BUNKER,
+    palette: { s: '#a8935a', b: '#5a5244', n: '#2c2c2c' },
   },
 };
 

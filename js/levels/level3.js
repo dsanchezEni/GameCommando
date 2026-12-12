@@ -23,5 +23,6 @@ export const LEVEL3 = {
     [800, 'soldier', 60], [800, 'soldier', 160], [860, 'turret', 120, 'ground'],
     [980, 'soldier', 100], [1040, 'runner', 30],
     [380, 'jeep', 200], [920, 'tank', 60],
+    [460, 'bunker', 128, 'ground'], [900, 'bunker', 40, 'ground'],
   ]),
 };

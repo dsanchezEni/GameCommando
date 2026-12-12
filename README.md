@@ -27,7 +27,7 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 ## Fonctionnalités
 
 - **6 niveaux** avec défilement vertical automatique et thèmes procéduraux distincts
-- **5 types d'ennemis** (soldat, coureur, tourelle, jeep, tank) + un **boss hélicoptère** en fin de chaque niveau
+- **6 types d'ennemis** (soldat, coureur, tourelle, bunker destructible, jeep, tank) + un **boss hélicoptère** en fin de chaque niveau
 - **Mode 2 joueurs simultané**, chacun avec sa propre couleur (J1 vert kaki, J2 bleu)
 - Grenades à dégâts de zone, explosions, tirs aimed ennemis
 - **Pickups** lâchés par les ennemis vaincus (18 % de chance) : `$` = +500 points,
@@ -96,7 +96,7 @@ js/render/
 js/entities/
   entity.js              classe de base (position, vélocité, collision AABB)
   player.js  bullet.js  grenade.js  explosion.js  pickup.js
-  enemies/               enemy.js (base) + soldier, runner, turret, jeep, tank, boss
+  enemies/               enemy.js (base) + soldier, runner, turret, bunker, jeep, tank, boss
 js/levels/
   level.js               classe Level de base + 6 thèmes procéduraux + helper pack()
   level1.js ... level6.js  configuration de chaque niveau (spawns, boss, vitesse)
@@ -114,6 +114,7 @@ rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
 | Soldat | Avance vers le bas, tire des balles aimed | 100 |
 | Coureur | Fonce sur le joueur le plus proche, sans tirer | 50 |
 | Tourelle | Fixe au sol, résistante (5 HP), tir fréquent | 200 |
+| Bunker | Fortification fixe en sacs de sable, destructible (8 HP), tir aimed | 150 |
 | Jeep | Véhicule rapide en zigzag, tir aimed | 300 |
 | Tank | Véhicule lent et très résistant (12 HP), salves de 3 balles en éventail | 500 |
 | Boss (hélicoptère) | Vol sinusoïdal, salves aimed + bombes lentes | 5000 |
@@ -130,6 +131,6 @@ rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
 
 ## Pistes d'évolution
 
-- Bunkers destructibles
 - Écran des options (volume, difficulté)
 - Nouveaux patterns d'attaque pour le boss selon le niveau
+- Les bunkers bloquent les déplacements (collision solide)

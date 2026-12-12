@@ -8,6 +8,7 @@ import { Runner } from '../entities/enemies/runner.js';
 import { Turret } from '../entities/enemies/turret.js';
 import { Jeep } from '../entities/enemies/jeep.js';
 import { Tank } from '../entities/enemies/tank.js';
+import { Bunker } from '../entities/enemies/bunker.js';
 import { Pickup, randomPickupKind } from '../entities/pickup.js';
 import { createLevel, LEVEL_COUNT } from '../levels/index.js';
 
@@ -280,7 +281,8 @@ export class Game {
       for (const p of players) {
         if (f.alive && p.active && f.overlaps(p)) {
           p.hurt(this);
-          if (!f.isBoss) f.hit(999, this, -1); // l'ennemi de contact se sacrifie
+          // L'ennemi de contact se sacrifie (sauf boss et bunker, qui sont fixes).
+          if (!f.isBoss && !f.isBunker) f.hit(999, this, -1);
         }
       }
     }
@@ -328,6 +330,7 @@ export class Game {
     else if (type === 'turret') enemy = new Turret(x, y);
     else if (type === 'jeep') enemy = new Jeep(x, y);
     else if (type === 'tank') enemy = new Tank(x, y);
+    else if (type === 'bunker') enemy = new Bunker(x, y);
     if (enemy) this.addEntity(enemy);
   }
 
