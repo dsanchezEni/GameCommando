@@ -1,5 +1,6 @@
 import { Entity } from './entity.js';
 import { PICKUP, VIEW } from '../config.js';
+import { nearestAlive } from '../core/utils.js';
 
 /**
  * Pickups : bonus lâchés par les ennemis à leur mort (probabilité PICKUP.CHANCE).
@@ -9,8 +10,10 @@ import { PICKUP, VIEW } from '../config.js';
  * - 'grenade' : +3 grenades (plafonné à MAX_GRENADES)
  * - 'life'    : +1 vie (le plus rare)
  *
- * Le pickup tombe lentement depuis la position de l'ennemi mort, avec un
- * léger flottement horizontal, et est ramassé au contact d'un joueur.
+ * Le pickup tombe depuis la position de l'ennemi mort, puis est attiré vers
+ * le joueur le plus proche (effet "aimant") : il reste donc toujours
+ * atteignable, même lâché en haut de l'écran pendant le défilement.
+ * Il est ramassé au contact d'un joueur.
  */
 
 /** Types de pickups existants. */
@@ -28,16 +31,26 @@ export class Pickup extends Entity {
   constructor(x, y, kind) {
     super(x - PICKUP.W / 2, y - PICKUP.H / 2, PICKUP.W, PICKUP.H); // centré sur (x, y)
     this.kind = kind;
-    this.vy = PICKUP.FALL_SPEED;
+    this.vx = 0;
+    this.vy = PICKUP.FALL_SPEED; // chute initiale avant l'attraction
     this.isPickup = true; // drapeau utilisé par Game pour filtrer les pickups
-    this.wobble = Math.random() * Math.PI * 2; // phase du flottement
   }
 
   update(dt, game) {
+    // Attraction vers le joueur actif le plus proche : le pickup "vise" le
+    // joueur au lieu de tomber tout droit, donc il ne devient jamais
+    // inaccessible en haut de l'écran.
+    const target = nearestAlive(this, game.players.filter((p) => p.active));
+    if (target) {
+      const dx = target.cx - this.cx;
+      const dy = target.cy - this.cy;
+      const len = Math.hypot(dx, dy) || 1;
+      this.vx = (dx / len) * PICKUP.ATTRACT_SPEED;
+      this.vy = (dy / len) * PICKUP.ATTRACT_SPEED;
+    }
+    this.x += this.vx * dt;
     this.y += this.vy * dt;
-    this.wobble += dt * 3;
-    this.x += Math.sin(this.wobble) * 6 * dt; // dérive latérale douce
-    // Supprimé quand il sort par le bas de l'écran.
+    // Supprimé quand il sort par le bas de l'écran (sécurité anti-fuite).
     if (game.camera.toScreenY(this.y) > VIEW.H + 10) this.alive = false;
   }
 

@@ -61,7 +61,8 @@ export const SCROLL_SPEED = 30;
 export const PICKUP = {
   W: 10,
   H: 10,
-  FALL_SPEED: 26,   // vitesse de descente (px/s)
+  FALL_SPEED: 26,     // vitesse de descente initiale (px/s)
+  ATTRACT_SPEED: 60,  // vitesse d'attraction vers le joueur le plus proche (px/s)
   CHANCE: 0.18,     // probabilité de drop à la mort d'un ennemi
   SCORE_VALUE: 500, // points du bonus de score
   GRENADE_AMOUNT: 3, // grenades rendues par un pickup grenade
