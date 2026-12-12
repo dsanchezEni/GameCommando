@@ -125,15 +125,14 @@ export class Game {
   }
 
   /**
-   * Termine la partie : les joueurs dont le score entre dans la table des
-   * records passent par la saisie de nom (file d'attente), puis on affiche
-   * l'écran de fin demandé ('gameover' ou 'victory').
+   * Termine la partie : la saisie de nom est proposée à chaque fin de partie
+   * (game over ou victoire), pour chaque joueur — file d'attente gérée par
+   * startNameEntry/confirmNameEntry. Seuls les scores qui entrent dans le
+   * top 10 seront effectivement enregistrés (voir HighScores.add).
    */
   endRun(nextState) {
     this.nextEndState = nextState;
-    this.pendingEntries = this.players
-      .filter((p) => this.highScores.qualifies(p.score))
-      .map((p) => ({ playerIndex: p.index, score: p.score }));
+    this.pendingEntries = this.players.map((p) => ({ playerIndex: p.index, score: p.score }));
     if (this.pendingEntries.length > 0) this.startNameEntry();
     else this.state = nextState;
   }

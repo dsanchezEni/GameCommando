@@ -32,7 +32,9 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 - Grenades à dégâts de zone, explosions, tirs aimed ennemis
 - **Pickups** lâchés par les ennemis vaincus (18 % de chance) : `$` = +500 points,
   `G` = +3 grenades, `V` = +1 vie (rare) — ils tombent lentement et se ramassent au contact
-- **High-scores** : top 10 persisté en `localStorage`, saisie de nom façon arcade (3 lettres)
+- **High-scores** : top 10 persisté en `localStorage`. La saisie de nom façon arcade
+  (3 lettres) est proposée **à chaque fin de partie** (game over ou victoire) ; seuls
+  les scores qui entrent dans le top 10 sont enregistrés
 - Écrans : titre (top 3 des records), intro de niveau, pause, **GAME OVER** avec score
   final + table des records + rejouer, **VICTOIRE** après le niveau 6
 - Effets sonores générés en WebAudio (tir, explosion, hit), touche M pour couper le son

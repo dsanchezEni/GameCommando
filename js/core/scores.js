@@ -69,11 +69,11 @@ export class HighScores {
   }
 
   /**
-   * Vrai si le score mérite d'entrer dans la table :
-   * strictement positif, et (table non pleine ou score > plus petit score).
+   * Vrai si le score peut entrer dans la table :
+   * table non pleine, ou score supérieur au plus petit score enregistré.
    */
   qualifies(score) {
-    if (!score || score <= 0) return false;
+    if (typeof score !== 'number' || score < 0) return false;
     const list = this.load();
     return list.length < MAX_ENTRIES || score > list[list.length - 1].score;
   }
