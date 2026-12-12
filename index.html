@@ -9,7 +9,10 @@
 <body>
   <main class="cabine">
     <h1>Secret Command</h1>
+    <!-- Canvas de jeu : la taille réelle en pixels est fixée dans js/main.js
+         (256x192 logiques x 3 = 768x576) pour un rendu pixel art net. -->
     <canvas id="game" width="768" height="576" aria-label="Zone de jeu"></canvas>
+    <!-- Aide-mémoire des contrôles, affichée sous le jeu -->
     <section class="aide">
       <div>
         <h2>Joueur 1</h2>
@@ -30,6 +33,8 @@
       </div>
     </section>
   </main>
+  <!-- Module ES : le jeu démarre via js/main.js (nécessite un serveur HTTP,
+       ouvrir ce fichier en file:// ne fonctionnera pas à cause des modules). -->
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

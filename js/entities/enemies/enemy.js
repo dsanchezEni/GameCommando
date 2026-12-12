@@ -5,8 +5,12 @@ import { nearestAlive } from '../../core/utils.js';
 import { Explosion } from '../explosion.js';
 
 /**
- * Base commune aux ennemis : points de vie, score, mort avec explosion,
- * et tir aimed vers le joueur le plus proche.
+ * Base commune aux ennemis.
+ *
+ * Ajoute à Entity : des points de vie, une valeur de score, un flash blanc
+ * quand l'ennemi est touché, et la gestion de la mort (explosion + points
+ * crédités au tireur). Le drapeau `isEnemy` permet à Game de distinguer les
+ * ennemis des balles (qui partagent la faction 'enemy').
  */
 export class Enemy extends Entity {
   constructor(x, y, w, h, hp, scoreValue) {
@@ -14,12 +18,16 @@ export class Enemy extends Entity {
     this.faction = 'enemy';
     this.isEnemy = true;
     this.hp = hp;
-    this.maxHp = hp;
+    this.maxHp = hp;       // mémorisé pour la barre de vie du boss
     this.scoreValue = scoreValue;
-    this.flash = 0;
+    this.flash = 0;        // durée restante du flash de dégât
   }
 
-  /** Inflige des dégâts ; la mort déclenche une explosion et crédite le tireur. */
+  /**
+   * Inflige des dégâts à l'ennemi. À 0 HP : mort, explosion visuelle,
+   * crédit du score au joueur `ownerIndex`, et si c'est le boss,
+   * déclenchement de la fin de niveau.
+   */
   hit(damage, game, ownerIndex = -1) {
     this.hp -= damage;
     this.flash = 0.08;
@@ -33,7 +41,10 @@ export class Enemy extends Entity {
     }
   }
 
-  /** Tire une balle enemie dirigée vers le joueur le plus proche. */
+  /**
+   * Tire une balle ennemie aimed vers le joueur actif le plus proche.
+   * Ne tire pas s'il ne reste aucun joueur en vie.
+   */
   shootAtPlayer(game, speed = BULLET.ENEMY_SPEED) {
     const target = nearestAlive(this, game.players.filter((pl) => pl.active));
     if (!target) return;
@@ -44,6 +55,7 @@ export class Enemy extends Entity {
     game.audio.enemyShoot();
   }
 
+  /** Flash blanc de dégâts (sinon le rendu spécifique est géré par les sous-classes). */
   render(ctx, camera) {
     if (this.flash > 0) {
       ctx.fillStyle = '#ffffff';

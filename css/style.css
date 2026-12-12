@@ -1,7 +1,9 @@
+/* Feuille de style : mise en page "borne d'arcade" sombre autour du canvas. */
+
 :root {
-  --fond: #0b0f0a;
-  --accent: #7ec850;
-  --texte: #c8d6c0;
+  --fond: #0b0f0a;      /* fond de page, très sombre */
+  --accent: #7ec850;    /* vert "commando" pour les titres */
+  --texte: #c8d6c0;     /* texte gris-vert */
 }
 
 * {
@@ -19,6 +21,7 @@ body {
   font-family: "Courier New", monospace;
 }
 
+/* Colonne centrée : titre + canvas + aide des contrôles. */
 .cabine {
   display: flex;
   flex-direction: column;
@@ -36,17 +39,19 @@ h1 {
   text-shadow: 2px 2px 0 #1d3315;
 }
 
+/* Le canvas garde un rendu pixel art net même redimensionné. */
 canvas {
   background: #000;
   border: 4px solid #2c3e2a;
   border-radius: 4px;
-  box-shadow: 0 0 24px rgba(126, 200, 80, 0.25);
+  box-shadow: 0 0 24px rgba(126, 200, 80, 0.25); /* halo vert autour de l'écran */
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   max-width: 96vw;
   height: auto;
 }
 
+/* Bloc d'aide sous le jeu : contrôles des deux joueurs + système. */
 .aide {
   display: flex;
   gap: 32px;

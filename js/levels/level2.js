@@ -1,7 +1,11 @@
 import { VIEW } from '../config.js';
 import { pack } from './level.js';
 
-/** Niveau 2 : le désert, plus de coureurs. */
+/**
+ * Niveau 2 : le désert.
+ * Défilement un peu plus rapide, plus de coureurs, tourelles sur le sable.
+ * Boss : 80 HP.
+ */
 export const LEVEL2 = {
   name: 'DESERT',
   theme: 'desert',

@@ -1,7 +1,11 @@
 import { VIEW } from '../config.js';
 import { pack } from './level.js';
 
-/** Niveau 4 : la base militaire, assaut mixte soutenu. */
+/**
+ * Niveau 4 : la base militaire.
+ * Niveau plus long (8 écrans), assaut mixte soutenu.
+ * Boss : 120 HP.
+ */
 export const LEVEL4 = {
   name: 'BASE MILITAIRE',
   theme: 'base',

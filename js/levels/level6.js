@@ -1,7 +1,11 @@
 import { VIEW } from '../config.js';
 import { pack } from './level.js';
 
-/** Niveau 6 : la forteresse finale, le niveau le plus dense. */
+/**
+ * Niveau 6 : la forteresse finale.
+ * Le niveau le plus long et le plus dense, défilement le plus rapide.
+ * Boss : 200 HP. Sa défaite déclenche l'écran de victoire.
+ */
 export const LEVEL6 = {
   name: 'FORTERESSE',
   theme: 'fortress',

@@ -5,17 +5,18 @@ import { nearestAlive } from '../../core/utils.js';
 
 /**
  * Coureur : fonce rapidement vers le joueur le plus proche, sans tirer.
- * Dangereux au contact.
+ * Dangereux au contact (comme tous les ennemis au corps-à-corps).
  */
 export class Runner extends Enemy {
   constructor(x, y) {
-    super(x, y, 10, 12, 1, SCORES.runner);
-    this.speed = 62;
+    super(x, y, 10, 12, 1, SCORES.runner); // 1 HP
+    this.speed = 62; // px/s, bien plus rapide qu'un soldat
   }
 
   update(dt, game) {
     const target = nearestAlive(this, game.players.filter((pl) => pl.active));
     if (target) {
+      // Déplacement direct vers la cible, normalisé.
       const dx = target.cx - this.cx;
       const dy = target.cy - this.cy;
       const len = Math.hypot(dx, dy) || 1;

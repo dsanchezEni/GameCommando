@@ -1,7 +1,11 @@
 import { VIEW } from '../config.js';
 import { pack } from './level.js';
 
-/** Niveau 3 : la ville, soldats en rangs et tourelles bien placées. */
+/**
+ * Niveau 3 : la ville.
+ * Soldats en rangs (plusieurs au même y), tourelles postées entre les blocs.
+ * Boss : 100 HP.
+ */
 export const LEVEL3 = {
   name: 'CITY',
   theme: 'city',

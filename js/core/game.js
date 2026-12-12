@@ -12,48 +12,70 @@ import { createLevel, LEVEL_COUNT } from '../levels/index.js';
 const INTRO_DURATION = 2;
 
 /**
- * Orchestrateur central : états du jeu, boucle à pas fixe, gestion des entités,
- * progression à travers les 6 niveaux, high-scores et détection de collisions.
- * Ne connaît ni le DOM ni le clavier directement.
+ * Orchestrateur central du jeu.
+ *
+ * Responsabilités :
+ * - la machine à états (titre, intro, jeu, pause, fin de partie, saisie de nom)
+ * - la boucle de jeu à pas fixe (accumulateur + requestAnimationFrame)
+ * - la gestion des entités et la détection de collisions
+ * - la progression à travers les 6 niveaux
+ * - l'enregistrement des high-scores en fin de partie
+ *
+ * La classe ne connaît ni le DOM ni le clavier directement : tout passe par
+ * les objets injectés (input, audio, highScores, canvas via le renderer).
  */
 export class Game {
+  /**
+   * @param canvas élément <canvas> de rendu
+   * @param input instance de Input (clavier)
+   * @param audio instance de Audio (effets sonores)
+   * @param highScores instance de HighScores (table des records)
+   */
   constructor({ canvas, input, audio, highScores }) {
     this.renderer = new Renderer(canvas);
     this.input = input;
     this.audio = audio;
     this.highScores = highScores;
-    this.state = 'title'; // title | levelintro | playing | paused | gameover | levelclear | victory | nameentry
+    // États possibles : title | levelintro | playing | paused | gameover | levelclear | victory | nameentry
+    this.state = 'title';
     this.levelIndex = 0;
     this.levelCount = LEVEL_COUNT;
-    this.level = createLevel(0);
+    this.level = createLevel(0); // instance de niveau (jamais réutilisée ensuite)
     this.camera = new Camera(this.level.height);
-    this.players = [];
-    this.entities = [];
-    this.boss = null;
-    this.elapsed = 0;
-    this.introTimer = 0;
-    this.pendingEntries = []; // scores à enregistrer (file de saisie de nom)
-    this.nameEntry = null; // { playerIndex, score, chars[], cursor }
-    this.nextEndState = 'gameover';
+    this.players = [];   // joueurs (1 ou 2)
+    this.entities = [];  // toutes les entités du monde (joueurs compris)
+    this.boss = null;    // référence au boss actif, pour la barre de vie du HUD
+    this.elapsed = 0;    // temps écoulé dans le niveau courant
+    this.introTimer = 0; // compte à rebours de l'écran d'intro
+    this.pendingEntries = []; // file des scores à enregistrer (saisie de nom)
+    this.nameEntry = null;    // saisie en cours : { playerIndex, score, chars[], cursor }
+    this.nextEndState = 'gameover'; // écran vers lequel aller après les saisies de nom
   }
 
+  /**
+   * Démarre la boucle de jeu. Le temps réel écoulé est accumulé puis
+   * consommé par pas fixes de STEP secondes : la simulation avance à
+   * vitesse constante même si l'affichage est à 30, 60 ou 144 Hz.
+   * Le plafonnement à 100 ms évite l'« effet spirale » après un retour
+   * d'onglet inactif (qui aurait sinon provoqué un grand saut de temps).
+   */
   start() {
     let last = performance.now();
     let acc = 0;
     const frame = (now) => {
-      acc += Math.min(100, now - last); // évite le spiral de mort après une pause onglet
+      acc += Math.min(100, now - last);
       last = now;
       while (acc >= STEP * 1000) {
-        this.update(STEP);
+        this.update(STEP); // un pas de simulation
         acc -= STEP * 1000;
       }
-      this.renderer.draw(this);
+      this.renderer.draw(this); // un seul dessin par frame affichée
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
   }
 
-  /** Nouvelle partie : niveau 1, joueurs frais, écran d'intro. */
+  /** Nouvelle partie : joueurs frais, niveau 1, puis écran d'intro. */
   startRun(numPlayers) {
     this.players = [];
     for (let i = 0; i < numPlayers; i++) {
@@ -63,30 +85,41 @@ export class Game {
     this.enterIntro();
   }
 
-  /** Charge le niveau d'indice donné (instance neuve) en conservant joueurs, scores et vies. */
+  /**
+   * Charge le niveau d'indice donné en créant une instance neuve (les spawns
+   * repartent de zéro — sinon plus aucun ennemi n'apparaîtrait au redémarrage).
+   * Les joueurs, leurs scores et leurs vies sont conservés entre les niveaux.
+   */
   loadLevel(index) {
     this.levelIndex = index;
     this.level = createLevel(index);
     this.camera = new Camera(this.level.height);
+    // Les joueurs restent dans la liste des entités, tout le reste est vidé.
     this.entities = this.players.slice();
     this.boss = null;
     this.elapsed = 0;
+    // Repositionnement des joueurs en bas de l'écran, côte à côte.
     const baseY = this.camera.y + VIEW.H - 40;
     this.players.forEach((p, i) => {
       p.x = VIEW.W / 2 - 30 + i * 60;
       p.y = baseY;
-      p.facing = { x: 0, y: -1 };
+      p.facing = { x: 0, y: -1 }; // tir vers le haut par défaut
       p.cooldown = 0;
-      p.invuln = PLAYER.INVULN_TIME;
+      p.invuln = PLAYER.INVULN_TIME; // petite protection au début du niveau
     });
   }
 
+  /** Passe à l'écran d'intro de niveau (2 s, ou sauté avec ENTREE/ESPACE). */
   enterIntro() {
     this.state = 'levelintro';
     this.introTimer = INTRO_DURATION;
   }
 
-  /** Termine la partie : enregistre les high-scores puis affiche l'écran de fin. */
+  /**
+   * Termine la partie : les joueurs dont le score entre dans la table des
+   * records passent par la saisie de nom (file d'attente), puis on affiche
+   * l'écran de fin demandé ('gameover' ou 'victory').
+   */
   endRun(nextState) {
     this.nextEndState = nextState;
     this.pendingEntries = this.players
@@ -96,18 +129,22 @@ export class Game {
     else this.state = nextState;
   }
 
-  /** Passe à la saisie de nom suivante (ou termine si la file est vide). */
+  /** Démarre la saisie de nom de la première entrée de la file. */
   startNameEntry() {
     const entry = this.pendingEntries[0];
     this.nameEntry = {
-      playerIndex: entry.playerIndex,
+      playerIndex: entry.playerIndex, // le joueur concerné pilote la saisie
       score: entry.score,
-      chars: Array(NAME_LENGTH).fill('A'),
+      chars: Array(NAME_LENGTH).fill('A'), // nom de 3 lettres, 'AAA' par défaut
       cursor: 0,
     };
     this.state = 'nameentry';
   }
 
+  /**
+   * Valide la saisie en cours : enregistre le score, puis enchaîne sur la
+   * saisie suivante s'il y en a une (mode coop), sinon affiche l'écran de fin.
+   */
   confirmNameEntry() {
     const e = this.nameEntry;
     this.highScores.add(e.chars.join(''), e.score);
@@ -119,16 +156,23 @@ export class Game {
     }
   }
 
+  /**
+   * Un pas de simulation (appelé à fréquence fixe, dt = STEP).
+   * Aiguille selon l'état courant, puis nettoie les appuis ponctuels.
+   */
   update(dt) {
+    // M : coupe/active le son, quel que soit l'état.
     if (this.input.pressedSystem('mute')) this.audio.toggleMute();
 
     switch (this.state) {
       case 'title':
+        // 1 = solo, 2 = coop
         if (this.input.pressedSystem('startSolo')) this.startRun(1);
         else if (this.input.pressedSystem('startCoop')) this.startRun(2);
         break;
 
       case 'levelintro':
+        // L'intro se termine au bout de 2 s ou immédiatement avec ENTREE/ESPACE.
         this.introTimer -= dt;
         if (this.introTimer <= 0 || this.input.pressedSystem('confirm')) this.state = 'playing';
         break;
@@ -138,11 +182,12 @@ export class Game {
           this.state = 'paused';
         } else {
           this.elapsed += dt;
-          this.camera.update(dt, this.level.scrollSpeed);
-          this.level.update(dt, this);
+          this.camera.update(dt, this.level.scrollSpeed); // défilement auto
+          this.level.update(dt, this);                     // spawns + boss
           for (const e of this.entities) e.update(dt, this);
           this.resolveCollisions();
-          this.entities = this.entities.filter((e) => e.alive);
+          this.entities = this.entities.filter((e) => e.alive); // ramasse-miettes
+          // Partie terminée quand tous les joueurs sont hors de combat.
           if (this.players.every((p) => !p.active)) this.endRun('gameover');
         }
         break;
@@ -154,9 +199,11 @@ export class Game {
       case 'levelclear':
         if (this.input.pressedSystem('confirm')) {
           if (this.levelIndex + 1 < this.levelCount) {
+            // Niveau suivant (les joueurs gardent score et vies).
             this.loadLevel(this.levelIndex + 1);
             this.enterIntro();
           } else {
+            // Dernier boss vaincu : fin de partie victorieuse.
             this.endRun('victory');
           }
         }
@@ -168,6 +215,7 @@ export class Game {
 
       case 'gameover':
       case 'victory':
+        // ENTREE/ESPACE : retour à l'écran titre pour rejouer.
         if (this.input.pressedSystem('confirm')) this.state = 'title';
         break;
     }
@@ -175,7 +223,11 @@ export class Game {
     this.input.endFrame();
   }
 
-  /** Saisie arcade du nom : HAUT/BAS change la lettre, GAUCHE/DROITE le curseur. */
+  /**
+   * Saisie arcade du nom (3 lettres) :
+   * HAUT/BAS = lettre suivante/précédente (avec wrap), GAUCHE/DROITE = curseur,
+   * tir du joueur ou ENTREE/ESPACE = valider.
+   */
   updateNameEntry() {
     const e = this.nameEntry;
     const p = e.playerIndex;
@@ -191,6 +243,12 @@ export class Game {
     if (this.input.pressed(p, 'fire') || this.input.pressedSystem('confirm')) this.confirmNameEntry();
   }
 
+  /**
+   * Détection de collisions (hitboxes rectangulaires, chevauchement AABB) :
+   * 1. balles des joueurs  -> ennemis (et boss)
+   * 2. balles ennemies     -> joueurs
+   * 3. contact ennemis     -> joueurs (l'ennemi de contact est détruit)
+   */
   resolveCollisions() {
     const players = this.players.filter((p) => p.active);
     const foes = this.entities.filter((e) => e.isEnemy && e.alive);
@@ -200,8 +258,8 @@ export class Game {
       if (b.faction === 'player') {
         for (const f of foes) {
           if (b.alive && f.alive && b.overlaps(f)) {
-            b.alive = false;
-            f.hit(b.damage, this, b.ownerIndex);
+            b.alive = false; // la balle est consommée
+            f.hit(b.damage, this, b.ownerIndex); // le score va au tireur
           }
         }
       } else {
@@ -225,7 +283,10 @@ export class Game {
     }
   }
 
-  /** Dégâts de zone (grenades) appliqués à tous les ennemis dans le rayon. */
+  /**
+   * Dégâts de zone (grenades) : tous les ennemis dont le centre est dans le
+   * rayon (agrandi de la demi-largeur de la cible) subissent les dégâts.
+   */
   damageArea(x, y, radius, damage, ownerIndex) {
     for (const e of this.entities) {
       if (!e.isEnemy || !e.alive) continue;
@@ -234,6 +295,7 @@ export class Game {
     }
   }
 
+  /** Instancie un ennemi à partir d'une définition de spawn du niveau. */
   spawnEnemy(def) {
     const { type, x, y } = def;
     let enemy = null;
@@ -243,11 +305,13 @@ export class Game {
     if (enemy) this.addEntity(enemy);
   }
 
+  /** Appelé par le boss à sa mort : niveau terminé. */
   onBossDefeated() {
     this.boss = null;
     this.state = 'levelclear';
   }
 
+  /** Ajoute une entité au monde (balle, grenade, explosion, ennemi...). */
   addEntity(entity) {
     this.entities.push(entity);
   }

@@ -4,32 +4,38 @@ import { SPRITES, drawSprite } from '../../render/sprites.js';
 import { Bullet } from '../bullet.js';
 
 /**
- * Boss de fin de niveau : hélicoptère qui entre par le haut, se déplace
- * latéralement en sinusoïde et tire des salves aimed + des bombes lentes.
+ * Boss de fin de niveau : hélicoptère.
+ *
+ * Il entre par le haut quand la caméra atteint la fin du niveau, puis vole
+ * en stationnaire avec un mouvement sinusoïdal latéral. Deux attaques :
+ * - des salves aimed sur le joueur le plus proche
+ * - des bombes qui tombent lentement à la verticale
+ * Ses points de vie varient selon le niveau (paramètre hp).
  */
 export class Boss extends Enemy {
   constructor(x, y, hp = 60) {
     super(x, y, 24, 12, hp, SCORES.boss);
-    this.isBoss = true;
-    this.baseY = y;
-    this.t = 0;
+    this.isBoss = true; // protégé des dégâts de contact suicidaires
+    this.t = 0;         // temps écoulé, pour le mouvement sinusoïdal
     this.shootTimer = 1.2;
     this.bombTimer = 2.2;
   }
 
   update(dt, game) {
     this.t += dt;
-    // entrée en scène puis vol stationnaire sinusoïdal
+    // Phase d'entrée : descente vers sa hauteur de vol, puis vol sinusoïdal.
     const targetY = game.camera.y + 34;
-    this.y += (targetY - this.y) * Math.min(1, dt * 2);
+    this.y += (targetY - this.y) * Math.min(1, dt * 2); // easing doux
     this.x = VIEW.W / 2 - this.w / 2 + Math.sin(this.t * 1.6) * 70;
 
+    // Attaque 1 : tir aimed régulier.
     this.shootTimer -= dt;
     if (this.shootTimer <= 0) {
       this.shootTimer = 0.9;
       this.shootAtPlayer(game, BULLET.ENEMY_SPEED + 30);
     }
 
+    // Attaque 2 : bombe lâchée à la verticale (lente).
     this.bombTimer -= dt;
     if (this.bombTimer <= 0) {
       this.bombTimer = 2.4;

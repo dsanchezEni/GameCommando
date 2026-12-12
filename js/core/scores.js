@@ -1,14 +1,22 @@
 /**
  * Table des high-scores persistée en localStorage.
- * Repli sur un stockage mémoire si localStorage est indisponible (tests, SSR).
+ *
+ * Format stocké : JSON d'un tableau d'entrées { name, score, date }, trié par
+ * score décroissant et limité à MAX_ENTRIES. Si localStorage est indisponible
+ * (navigation privée, tests Node), un stockage mémoire en repli est utilisé,
+ * ce qui rend le module testable hors navigateur.
  */
 
 const STORAGE_KEY = 'secret-command.highScores.v1';
 
+/** Nombre maximal d'entrées conservées. */
 export const MAX_ENTRIES = 10;
+/** Longueur du nom saisi façon arcade. */
 export const NAME_LENGTH = 3;
+/** Alphabet proposé lors de la saisie du nom (A-Z puis 0-9). */
 export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
+/** Stockage en mémoire, même interface que localStorage (repli de secours). */
 class MemoryStorage {
   constructor() {
     this.map = new Map();
@@ -22,12 +30,19 @@ class MemoryStorage {
 }
 
 export class HighScores {
+  /**
+   * @param storage objet de stockage optionnel (localStorage par défaut).
+   *        Permet d'injecter un bouchon dans les tests.
+   */
   constructor(storage) {
     this.storage =
       storage ?? (typeof localStorage !== 'undefined' ? localStorage : new MemoryStorage());
   }
 
-  /** Liste des entrées triées par score décroissant. */
+  /**
+   * Liste des entrées triées par score décroissant.
+   * Toute donnée corrompue est ignorée (retour d'un tableau vide).
+   */
   load() {
     try {
       const raw = this.storage.getItem(STORAGE_KEY);
@@ -39,38 +54,46 @@ export class HighScores {
     }
   }
 
+  /** Persiste la liste. Échec silencieux si le stockage est indisponible. */
   save(list) {
     try {
       this.storage.setItem(STORAGE_KEY, JSON.stringify(list));
     } catch {
-      // stockage indisponible (quota, navigation privée) : on ignore silencieusement
+      // quota dépassé, mode privé, etc. : on ignore silencieusement
     }
   }
 
+  /** Les n meilleurs scores (10 par défaut). */
   top(n = MAX_ENTRIES) {
     return this.load().slice(0, n);
   }
 
-  /** Vrai si le score mérite d'entrer dans la table. */
+  /**
+   * Vrai si le score mérite d'entrer dans la table :
+   * strictement positif, et (table non pleine ou score > plus petit score).
+   */
   qualifies(score) {
     if (!score || score <= 0) return false;
     const list = this.load();
     return list.length < MAX_ENTRIES || score > list[list.length - 1].score;
   }
 
-  /** Insère un score et retourne son rang (0 = meilleur), ou -1 si ignoré. */
+  /**
+   * Insère un score dans la table.
+   * @returns le rang de l'entrée (0 = meilleur score) ou -1 si elle est ignorée.
+   */
   add(name, score) {
     if (!this.qualifies(score)) return -1;
     const list = this.load();
     const entry = {
       name: (String(name).toUpperCase().slice(0, NAME_LENGTH) || '???').padEnd(NAME_LENGTH, ' '),
       score: Math.floor(score),
-      date: new Date().toISOString().slice(0, 10),
+      date: new Date().toISOString().slice(0, 10), // AAAA-MM-JJ
     };
     list.push(entry);
-    list.sort((a, b) => b.score - a.score);
+    list.sort((a, b) => b.score - a.score); // tri décroissant
     const rank = list.indexOf(entry);
-    this.save(list.slice(0, MAX_ENTRIES));
+    this.save(list.slice(0, MAX_ENTRIES)); // on ne garde que le top 10
     return rank;
   }
 }

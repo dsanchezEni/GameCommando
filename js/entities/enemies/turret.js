@@ -3,8 +3,8 @@ import { SCORES } from '../../config.js';
 import { SPRITES, drawSprite } from '../../render/sprites.js';
 
 /**
- * Tourelle fixe posée au sol : ne se déplace pas, tire fréquemment
- * des balles aimed. Plus résistante.
+ * Tourelle fixe posée au sol ('ground') : ne se déplace pas, tire fréquemment
+ * des balles aimed un peu plus rapides. Plus résistante (5 HP).
  */
 export class Turret extends Enemy {
   constructor(x, y) {
@@ -16,7 +16,7 @@ export class Turret extends Enemy {
     this.shootTimer -= dt;
     if (this.shootTimer <= 0) {
       this.shootTimer = 1.1 + Math.random() * 0.6;
-      this.shootAtPlayer(game, 110);
+      this.shootAtPlayer(game, 110); // balles un peu plus rapides
     }
     this.flash = Math.max(0, this.flash - dt);
   }

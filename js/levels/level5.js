@@ -1,7 +1,11 @@
 import { VIEW } from '../config.js';
 import { pack } from './level.js';
 
-/** Niveau 5 : les cols enneigés, beaucoup de coureurs rapides. */
+/**
+ * Niveau 5 : les cols enneigés.
+ * Beaucoup de coureurs rapides, tourelles disséminées dans la neige.
+ * Boss : 150 HP.
+ */
 export const LEVEL5 = {
   name: 'NEIGE',
   theme: 'snow',

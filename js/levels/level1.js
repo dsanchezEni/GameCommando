@@ -1,7 +1,11 @@
 import { VIEW } from '../config.js';
 import { pack } from './level.js';
 
-/** Niveau 1 : la jungle (thème du jeu original). */
+/**
+ * Niveau 1 : la jungle (thème du jeu original).
+ * Vagues mixtes de soldats, coureurs et tourelles, boss hélicoptère (60 HP).
+ * Chaque spawn : [y monde, type, x, entry?]
+ */
 export const LEVEL1 = {
   name: 'JUNGLE',
   theme: 'jungle',

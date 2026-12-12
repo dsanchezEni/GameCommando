@@ -1,10 +1,16 @@
 /**
- * Sprites en pixel-art définis directement en code : chaque sprite est une
- * grille de caractères, chaque caractère étant une couleur de la palette.
- * Aucun fichier image requis.
+ * Sprites en pixel-art définis directement en code.
+ *
+ * Chaque sprite est une grille de caractères (une chaîne = une ligne de
+ * pixels) où chaque caractère est une clé de la palette de couleurs associée.
+ * Aucun fichier image n'est requis : tout est dessiné pixel par pixel.
+ * Le point ('.') est le seul caractère "transparent" (absent de la palette).
  */
 
-/** Silhouette humanoïde commune (12x14), recolorée selon l'entité. */
+/**
+ * Silhouette humanoïde commune (12x14), recolorée selon l'entité :
+ * fusil (n) levé, casque (g), visage (s), uniforme (u), bottes (b).
+ */
 const HUMANOID = [
   '.....nn.....',
   '....nnnn....',
@@ -21,6 +27,7 @@ const HUMANOID = [
   '.bbb..bbb...',
 ];
 
+/** Tourelle (12x10) : tourelle (h), canon (n), base (b). */
 const TURRET = [
   '............',
   '....hhhh....',
@@ -33,6 +40,7 @@ const TURRET = [
   'bbbbbbbbbb..',
 ];
 
+/** Hélicoptère (24x12) : rotors (r), mât (n), carlingue (c), hublots (w), patins (b). */
 const HELI = [
   '........................',
   '....rr..............rr..',
@@ -48,6 +56,7 @@ const HELI = [
   '........b....b..........',
 ];
 
+/** Grenade (4x4). */
 const GRENADE = [
   '.mm.',
   'mmmm',
@@ -55,17 +64,24 @@ const GRENADE = [
   '.mm.',
 ];
 
-/** Palettes du personnage joueur, une par joueur (J1 kaki, J2 bleu). */
+/**
+ * Palettes du personnage joueur, une par joueur :
+ * J1 en kaki/vert (comme le commando original), J2 en bleu.
+ */
 const PLAYER_PALETTES = [
   { n: '#3a3a3a', g: '#2f5d2a', s: '#e0b080', u: '#4a7a3a', b: '#23301c' },
   { n: '#3a3a3a', g: '#24406e', s: '#e0b080', u: '#3a5da8', b: '#1c2438' },
 ];
 
-/** Sprite du joueur d'indice donné, avec sa propre palette de couleurs. */
+/**
+ * Retourne le sprite du joueur d'indice donné, avec sa propre palette.
+ * L'indice est pris modulo le nombre de palettes (sécurité si > 2 joueurs).
+ */
 export function playerSprite(index) {
   return { rows: HUMANOID, palette: PLAYER_PALETTES[index % PLAYER_PALETTES.length] };
 }
 
+/** Sprites des ennemis et projectiles (palette fixe par type). */
 export const SPRITES = {
   soldier: {
     rows: HUMANOID,
@@ -91,6 +107,8 @@ export const SPRITES = {
 
 /**
  * Dessine un sprite en (x, y) dans le contexte, en coordonnées écran.
+ * Chaque caractère de la grille devient un fillRect d'un pixel.
+ *
  * @param {CanvasRenderingContext2D} ctx
  * @param {{rows: string[], palette: Object<string, string>}} sprite
  */
@@ -100,17 +118,19 @@ export function drawSprite(ctx, sprite, x, y) {
     const line = rows[row];
     for (let col = 0; col < line.length; col++) {
       const color = palette[line[col]];
-      if (!color) continue;
+      if (!color) continue; // '.' = transparent
       ctx.fillStyle = color;
       ctx.fillRect(x + col, y + row, 1, 1);
     }
   }
 }
 
+/** Largeur en pixels d'un sprite (longueur de sa première ligne). */
 export function spriteWidth(sprite) {
   return sprite.rows[0].length;
 }
 
+/** Hauteur en pixels d'un sprite (nombre de lignes). */
 export function spriteHeight(sprite) {
   return sprite.rows.length;
 }

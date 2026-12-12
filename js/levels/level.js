@@ -4,7 +4,8 @@ import { Boss } from '../entities/enemies/boss.js';
 
 /**
  * Thèmes visuels procéduraux : chaque niveau colore le même décor génératif
- * (sol, dalles, arbres/bâtiments, touffes) avec sa propre palette.
+ * (sol, dalles, arbres/bâtiments/rochers, touffes) avec sa propre palette.
+ * Le rendu dépend uniquement des coordonnées monde -> il est déterministe.
  */
 export const THEMES = {
   jungle: { ground: '#173a1c', patch: '#12301a', decor: '#0e2814', decorTop: '#1e4a24', tuft: '#1e4a24' },
@@ -16,8 +17,10 @@ export const THEMES = {
 };
 
 /**
- * Helper de déclaration des spawns : [y, type, x, entry?]
- * entry 'top' = entre par le haut de l'écran, 'ground' = posé au sol.
+ * Helper de déclaration des spawns, pour alléger les fichiers de niveau :
+ * chaque entrée est [y, type, x, entry?].
+ * - entry 'top'    (défaut) : l'ennemi entre par le haut de l'écran
+ * - entry 'ground' : l'ennemi est posé au sol à sa position monde
  */
 export function pack(defs) {
   return defs.map(([y, type, x, entry = 'top']) => ({ y, type, x, entry }));
@@ -25,15 +28,22 @@ export function pack(defs) {
 
 /**
  * Niveau générique piloté par une configuration (voir level1.js...level6.js) :
- * hauteur, vitesse de défilement, thème, vagues d'ennemis, boss de fin.
+ * nom, hauteur, vitesse de défilement, thème, vagues d'ennemis, boss de fin.
+ *
+ * Chaque niveau doit être instancié frais à chaque chargement (createLevel) :
+ * les flags `done` des spawns sont consommés au fil du jeu.
  */
 export class Level {
+  /**
+   * @param config { name, theme, height?, scrollSpeed?, bossHp?, spawns? }
+   */
   constructor(config) {
     this.name = config.name;
-    this.height = config.height ?? VIEW.H * 7;
+    this.height = config.height ?? VIEW.H * 7; // hauteur du monde en px
     this.scrollSpeed = config.scrollSpeed ?? SCROLL_SPEED;
     this.theme = THEMES[config.theme] || THEMES.jungle;
     this.bossHp = config.bossHp ?? 60;
+    // Copie triée par y et remise à zéro des flags de spawn.
     this.spawns = (config.spawns || [])
       .slice()
       .sort((a, b) => a.y - b.y)
@@ -41,15 +51,22 @@ export class Level {
     this.bossSpawned = false;
   }
 
+  /**
+   * Fait apparaître les ennemis dont la position monde est atteinte par la
+   * caméra, et déclenche le boss quand la caméra est arrivée en fin de niveau.
+   */
   update(dt, game) {
     const cam = game.camera;
     for (const s of this.spawns) {
       if (s.done) continue;
+      // 'top' : déclenché quand la caméra atteint y (l'ennemi apparaît en haut).
+      // 'ground' : déclenché quand la position entre dans le viewport par le bas.
       const visible = s.entry === 'ground' ? s.y - cam.y <= VIEW.H - 16 : cam.y >= s.y;
       if (!visible) continue;
       s.done = true;
       game.spawnEnemy(s);
     }
+    // Fin du niveau : on verrouille la caméra et on fait apparaître le boss.
     if (!this.bossSpawned && cam.atEnd) {
       this.bossSpawned = true;
       cam.lock();
@@ -58,7 +75,10 @@ export class Level {
     }
   }
 
-  /** Décor procédural déterministe, recoloré selon le thème du niveau. */
+  /**
+   * Décor procédural déterministe, recoloré selon le thème du niveau.
+   * On ne redessine que les tuiles de 16x16 visibles à l'écran.
+   */
   drawBackground(ctx, camera) {
     const t = this.theme;
     ctx.fillStyle = t.ground;
@@ -67,18 +87,20 @@ export class Level {
     const startRow = Math.floor(camera.y / 16) * 16;
     for (let wy = startRow; wy < camera.y + VIEW.H + 16; wy += 16) {
       for (let wx = 0; wx < VIEW.W; wx += 16) {
-        const h = hash2(wx, wy);
-        const sy = wy - camera.y;
+        const h = hash2(wx, wy); // hash déterministe de la tuile monde
+        const sy = wy - camera.y; // conversion en coordonnée écran
         if (h < 0.22) {
+          // dalle de sol plus sombre
           ctx.fillStyle = t.patch;
           ctx.fillRect(wx, sy, 16, 16);
         } else if (h < 0.3) {
-          // arbre (jungle) / bâtiment (ville) / rocher...
+          // arbre (jungle) / bâtiment (ville) / rocher (désert, neige)...
           ctx.fillStyle = t.decor;
           ctx.fillRect(wx + 3, sy + 3, 10, 10);
           ctx.fillStyle = t.decorTop;
           ctx.fillRect(wx + 5, sy + 5, 6, 6);
         } else if (h < 0.36) {
+          // touffe d'herbe / gravillon / touffe de neige
           ctx.fillStyle = t.tuft;
           ctx.fillRect(wx + 2, sy + 10, 3, 2);
           ctx.fillRect(wx + 9, sy + 6, 3, 2);

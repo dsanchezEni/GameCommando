@@ -1,6 +1,10 @@
 /**
- * Effets sonores générés en WebAudio (aucun fichier externe).
- * Le contexte est créé paresseusement au premier geste utilisateur.
+ * Effets sonores générés en WebAudio : aucun fichier audio externe.
+ *
+ * Le AudioContext est créé paresseusement (méthode ensure()) au premier
+ * geste utilisateur, car les navigateurs exigent un geste pour démarrer
+ * le son. Toutes les méthodes sont des no-op tant que le contexte n'existe
+ * pas ou si le son est coupé (touche M).
  */
 export class Audio {
   constructor() {
@@ -8,8 +12,12 @@ export class Audio {
     this.muted = false;
   }
 
+  /**
+   * Crée le contexte audio si nécessaire et le réveille s'il est suspendu.
+   * À appeler au premier tir du joueur (geste utilisateur).
+   */
   ensure() {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return; // environnement sans navigateur (tests)
     if (!this.ctx) {
       const Ctor = window.AudioContext || window.webkitAudioContext;
       if (Ctor) this.ctx = new Ctor();
@@ -17,11 +25,16 @@ export class Audio {
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   }
 
+  /** Inverse l'état muet. Retourne le nouvel état. */
   toggleMute() {
     this.muted = !this.muted;
     return this.muted;
   }
 
+  /**
+   * Joue un son de type oscillateur.
+   * @param slideTo fréquence cible optionnelle (balayage vers le bas typique des lasers)
+   */
   tone(freq, duration, type = 'square', volume = 0.05, slideTo = null) {
     if (!this.ctx || this.muted) return;
     const t0 = this.ctx.currentTime;
@@ -30,6 +43,7 @@ export class Audio {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + duration);
+    // Enveloppe : volume constant puis décroissance rapide vers zéro.
     gain.gain.setValueAtTime(volume, t0);
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
     osc.connect(gain).connect(this.ctx.destination);
@@ -37,6 +51,11 @@ export class Audio {
     osc.stop(t0 + duration);
   }
 
+  /**
+   * Joue un bruit blanc filtré par décroissance : utilisé pour les explosions.
+   * Le buffer est rempli de bruit décroissant (1 - i/length) pour un rendu
+   * d'explosion court et sec.
+   */
   noise(duration = 0.3, volume = 0.12) {
     if (!this.ctx || this.muted) return;
     const t0 = this.ctx.currentTime;
@@ -53,22 +72,27 @@ export class Audio {
     src.start(t0);
   }
 
+  /** Tire du joueur : petit laser carré qui descend en fréquence. */
   shoot() {
     this.tone(880, 0.07, 'square', 0.035, 440);
   }
 
+  /** Tire ennemi : son plus grave et plus court. */
   enemyShoot() {
     this.tone(220, 0.09, 'square', 0.03, 160);
   }
 
+  /** Explosion : bruit blanc long. */
   explosion() {
     this.noise(0.35, 0.14);
   }
 
+  /** Le joueur est touché : son grave qui chute. */
   hit() {
     this.tone(150, 0.25, 'sawtooth', 0.08, 60);
   }
 
+  /** Ramassage de bonus : bip montant. */
   pickup() {
     this.tone(660, 0.08, 'square', 0.05, 990);
   }
