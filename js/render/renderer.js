@@ -20,6 +20,7 @@ export class Renderer {
   draw(game) {
     this.clear();
     if (game.state === 'title') {
+      this.lastScores = game.highScores.top(3);
       this.drawTitle();
       return;
     }
@@ -27,7 +28,8 @@ export class Renderer {
     for (const entity of game.entities) entity.render(this.ctx, game.camera);
     this.drawHud(game);
     if (game.state === 'paused') this.drawCenteredText(['PAUSE', 'P pour reprendre']);
-    if (game.state === 'gameover') this.drawCenteredText(['GAME OVER', 'ENTREE pour recommencer']);
+    if (game.state === 'gameover') this.drawGameOver(game);
+    if (game.state === 'nameentry') this.drawNameEntry(game);
     if (game.state === 'levelclear') this.drawCenteredText(['NIVEAU TERMINE !', 'ENTREE pour continuer']);
     if (game.state === 'levelintro') {
       this.drawCenteredText([`NIVEAU ${game.levelIndex + 1}/${game.levelCount}`, game.level.name, 'PREPAREZ-VOUS...']);
@@ -86,6 +88,75 @@ export class Renderer {
     }
   }
 
+  /** Écran GAME OVER : score final de chaque joueur + table des high-scores. */
+  drawGameOver(game) {
+    const ctx = this.ctx;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+    ctx.fillRect(0, 0, VIEW.W, VIEW.H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff5252';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('GAME OVER', VIEW.W / 2, 26);
+    ctx.font = '8px monospace';
+    game.players.forEach((p, i) => {
+      ctx.fillStyle = PLAYER_COLORS[p.index] || COLORS.hudAccent;
+      ctx.fillText(`P${i + 1}  ${formatScore(p.score)}`, VIEW.W / 2, 44 + i * 11);
+    });
+    this.drawScores(ctx, VIEW.W / 2, 72, game.highScores.top(10), 10);
+    ctx.fillStyle = COLORS.hud;
+    ctx.fillText('ENTREE pour rejouer', VIEW.W / 2, VIEW.H - 10);
+    ctx.textAlign = 'left';
+  }
+
+  /** Saisie arcade du nom d'un nouveau record. */
+  drawNameEntry(game) {
+    const ctx = this.ctx;
+    const e = game.nameEntry;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.fillRect(0, 0, VIEW.W, VIEW.H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COLORS.hudAccent;
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('NOUVEAU RECORD !', VIEW.W / 2, 44);
+    ctx.fillStyle = PLAYER_COLORS[e.playerIndex] || COLORS.hud;
+    ctx.font = '8px monospace';
+    ctx.fillText(`P${e.playerIndex + 1} - ${formatScore(e.score)}`, VIEW.W / 2, 60);
+    // lettres du nom, curseur souligné
+    ctx.font = 'bold 16px monospace';
+    e.chars.forEach((ch, i) => {
+      const x = VIEW.W / 2 - 24 + i * 16;
+      ctx.fillStyle = i === e.cursor ? '#ffe066' : COLORS.hud;
+      ctx.fillText(ch, x, 100);
+      if (i === e.cursor) {
+        ctx.fillStyle = '#ffe066';
+        ctx.fillRect(x - 2, 104, 12, 2);
+      }
+    });
+    ctx.font = '6px monospace';
+    ctx.fillStyle = COLORS.hud;
+    ctx.fillText('HAUT/BAS : lettre    GAUCHE/DROITE : curseur', VIEW.W / 2, 126);
+    ctx.fillText('ESPACE ou ENTREE : valider', VIEW.W / 2, 136);
+    ctx.textAlign = 'left';
+  }
+
+  /** Dessine une table de high-scores centrée en (cx, y). */
+  drawScores(ctx, cx, y, entries, limit) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COLORS.hudAccent;
+    ctx.font = 'bold 8px monospace';
+    ctx.fillText('- MEILLEURS SCORES -', cx, y);
+    ctx.font = '7px monospace';
+    entries.slice(0, limit).forEach((e, i) => {
+      ctx.fillStyle = i === 0 ? '#ffe066' : COLORS.hud;
+      ctx.fillText(`${i + 1}. ${e.name}  ${formatScore(e.score)}`, cx, y + 12 + i * 9);
+    });
+    if (entries.length === 0) {
+      ctx.fillStyle = COLORS.hud;
+      ctx.fillText('(aucun score)', cx, y + 12);
+    }
+    ctx.textAlign = 'left';
+  }
+
   drawTitle() {
     const ctx = this.ctx;
     ctx.fillStyle = '#0d1f0d';
@@ -93,14 +164,16 @@ export class Renderer {
     ctx.textAlign = 'center';
     ctx.fillStyle = COLORS.hudAccent;
     ctx.font = 'bold 16px monospace';
-    ctx.fillText('SECRET COMMAND', VIEW.W / 2, 48);
+    ctx.fillText('SECRET COMMAND', VIEW.W / 2, 36);
     ctx.fillStyle = COLORS.hud;
     ctx.font = '8px monospace';
-    ctx.fillText('1 - 1 JOUEUR', VIEW.W / 2, 90);
-    ctx.fillText('2 - 2 JOUEURS', VIEW.W / 2, 104);
-    ctx.fillText('Survivez aux 6 niveaux...', VIEW.W / 2, 130);
+    ctx.fillText('1 - 1 JOUEUR', VIEW.W / 2, 62);
+    ctx.fillText('2 - 2 JOUEURS', VIEW.W / 2, 74);
+    this.drawScores(ctx, VIEW.W / 2, 92, this.lastScores || [], 3);
     if (Math.floor(performance.now() / 500) % 2 === 0) {
-      ctx.fillText('APPUYEZ SUR 1 OU 2', VIEW.W / 2, 156);
+      ctx.fillStyle = COLORS.hudAccent;
+      ctx.font = '8px monospace';
+      ctx.fillText('APPUYEZ SUR 1 OU 2', VIEW.W / 2, 172);
     }
     ctx.textAlign = 'left';
   }

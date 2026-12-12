@@ -1,6 +1,7 @@
 import { STEP, VIEW, PLAYER } from '../config.js';
 import { Camera } from './camera.js';
 import { Renderer } from '../render/renderer.js';
+import { LETTERS, NAME_LENGTH } from './scores.js';
 import { Player } from '../entities/player.js';
 import { Soldier } from '../entities/enemies/soldier.js';
 import { Runner } from '../entities/enemies/runner.js';
@@ -12,15 +13,16 @@ const INTRO_DURATION = 2;
 
 /**
  * Orchestrateur central : états du jeu, boucle à pas fixe, gestion des entités,
- * progression à travers les 6 niveaux et détection de collisions.
+ * progression à travers les 6 niveaux, high-scores et détection de collisions.
  * Ne connaît ni le DOM ni le clavier directement.
  */
 export class Game {
-  constructor({ canvas, input, audio }) {
+  constructor({ canvas, input, audio, highScores }) {
     this.renderer = new Renderer(canvas);
     this.input = input;
     this.audio = audio;
-    this.state = 'title'; // title | levelintro | playing | paused | gameover | levelclear | victory
+    this.highScores = highScores;
+    this.state = 'title'; // title | levelintro | playing | paused | gameover | levelclear | victory | nameentry
     this.levelIndex = 0;
     this.levelCount = LEVELS.length;
     this.level = LEVELS[0];
@@ -30,6 +32,9 @@ export class Game {
     this.boss = null;
     this.elapsed = 0;
     this.introTimer = 0;
+    this.pendingEntries = []; // scores à enregistrer (file de saisie de nom)
+    this.nameEntry = null; // { playerIndex, score, chars[], cursor }
+    this.nextEndState = 'gameover';
   }
 
   start() {
@@ -81,6 +86,39 @@ export class Game {
     this.introTimer = INTRO_DURATION;
   }
 
+  /** Termine la partie : enregistre les high-scores puis affiche l'écran de fin. */
+  endRun(nextState) {
+    this.nextEndState = nextState;
+    this.pendingEntries = this.players
+      .filter((p) => this.highScores.qualifies(p.score))
+      .map((p) => ({ playerIndex: p.index, score: p.score }));
+    if (this.pendingEntries.length > 0) this.startNameEntry();
+    else this.state = nextState;
+  }
+
+  /** Passe à la saisie de nom suivante (ou termine si la file est vide). */
+  startNameEntry() {
+    const entry = this.pendingEntries[0];
+    this.nameEntry = {
+      playerIndex: entry.playerIndex,
+      score: entry.score,
+      chars: Array(NAME_LENGTH).fill('A'),
+      cursor: 0,
+    };
+    this.state = 'nameentry';
+  }
+
+  confirmNameEntry() {
+    const e = this.nameEntry;
+    this.highScores.add(e.chars.join(''), e.score);
+    this.pendingEntries.shift();
+    if (this.pendingEntries.length > 0) this.startNameEntry();
+    else {
+      this.nameEntry = null;
+      this.state = this.nextEndState;
+    }
+  }
+
   update(dt) {
     if (this.input.pressedSystem('mute')) this.audio.toggleMute();
 
@@ -105,7 +143,7 @@ export class Game {
           for (const e of this.entities) e.update(dt, this);
           this.resolveCollisions();
           this.entities = this.entities.filter((e) => e.alive);
-          if (this.players.every((p) => !p.active)) this.state = 'gameover';
+          if (this.players.every((p) => !p.active)) this.endRun('gameover');
         }
         break;
 
@@ -119,9 +157,13 @@ export class Game {
             this.loadLevel(this.levelIndex + 1);
             this.enterIntro();
           } else {
-            this.state = 'victory';
+            this.endRun('victory');
           }
         }
+        break;
+
+      case 'nameentry':
+        this.updateNameEntry();
         break;
 
       case 'gameover':
@@ -131,6 +173,22 @@ export class Game {
     }
 
     this.input.endFrame();
+  }
+
+  /** Saisie arcade du nom : HAUT/BAS change la lettre, GAUCHE/DROITE le curseur. */
+  updateNameEntry() {
+    const e = this.nameEntry;
+    const p = e.playerIndex;
+    const idx = LETTERS.indexOf(e.chars[e.cursor]);
+    if (this.input.pressed(p, 'up')) {
+      e.chars[e.cursor] = LETTERS[(idx + 1) % LETTERS.length];
+    }
+    if (this.input.pressed(p, 'down')) {
+      e.chars[e.cursor] = LETTERS[(idx - 1 + LETTERS.length) % LETTERS.length];
+    }
+    if (this.input.pressed(p, 'left')) e.cursor = Math.max(0, e.cursor - 1);
+    if (this.input.pressed(p, 'right')) e.cursor = Math.min(NAME_LENGTH - 1, e.cursor + 1);
+    if (this.input.pressed(p, 'fire') || this.input.pressedSystem('confirm')) this.confirmNameEntry();
   }
 
   resolveCollisions() {

@@ -49,6 +49,12 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
   (sprite, balles et libellé dans le HUD).
 - Les ennemis vaincus rapportent des points au tireur ; grenades et explosions
   infligent des dégâts de zone.
+- **High-scores** : top 10 persisté en `localStorage`. En fin de partie (victoire
+  ou game over), si votre score le mérite, saisissez votre nom façon arcade
+  (3 lettres : HAUT/BAS = lettre, GAUCHE/DROITE = curseur, ESPACE/ENTRÉE = valider).
+  Le top 3 s'affiche aussi sur l'écran titre.
+- L'écran **GAME OVER** affiche le score final de chaque joueur, la table des
+  meilleurs scores et permet de rejouer directement (`Entrée`).
 
 ## Architecture du code
 
@@ -64,6 +70,7 @@ js/core/
   input.js               clavier, bindings J1/J2 + touches système (via e.code)
   camera.js              défilement vertical et verrouillage en fin de niveau
   audio.js               effets sonores générés en WebAudio
+  scores.js              high-scores persistés (localStorage, top 10)
   utils.js               helpers purs (clamp, AABB, hash déterministe...)
 js/render/
   renderer.js            dessin d'une frame : décor, entités, HUD, écrans d'état
@@ -102,6 +109,7 @@ rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
 
 - Pickups : vies, grenades, bonus de score
 - Nouveaux types d'ennemis et véhicules (jeep, tank) par niveau
+- Écran des options (volume, difficulté)
 - Véhicules ennemis (jeep, tank) et bunkers destructibles
 - Table des high-scores (localStorage)
 - Écran "GAME OVER" avec score final et possibilité de rejouer
