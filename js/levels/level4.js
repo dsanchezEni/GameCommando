@@ -1,0 +1,20 @@
+import { VIEW } from '../config.js';
+import { pack } from './level.js';
+
+/** Niveau 4 : la base militaire, assaut mixte soutenu. */
+export const LEVEL4 = {
+  name: 'BASE MILITAIRE',
+  theme: 'base',
+  height: VIEW.H * 8,
+  scrollSpeed: 36,
+  bossHp: 120,
+  spawns: pack([
+    [50, 'soldier', 60], [110, 'runner', 190], [170, 'soldier', 130],
+    [240, 'turret', 50, 'ground'], [300, 'runner', 30], [360, 'soldier', 210],
+    [430, 'runner', 120], [490, 'soldier', 40], [550, 'turret', 190, 'ground'],
+    [620, 'soldier', 100], [680, 'runner', 220], [740, 'soldier', 60],
+    [820, 'turret', 130, 'ground'], [880, 'runner', 40], [940, 'soldier', 180],
+    [1010, 'soldier', 90], [1070, 'runner', 150], [1130, 'turret', 60, 'ground'],
+    [1200, 'soldier', 30], [1260, 'soldier', 220],
+  ]),
+};

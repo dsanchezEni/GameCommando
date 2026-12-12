@@ -29,6 +29,29 @@ export class Renderer {
     if (game.state === 'paused') this.drawCenteredText(['PAUSE', 'P pour reprendre']);
     if (game.state === 'gameover') this.drawCenteredText(['GAME OVER', 'ENTREE pour recommencer']);
     if (game.state === 'levelclear') this.drawCenteredText(['NIVEAU TERMINE !', 'ENTREE pour continuer']);
+    if (game.state === 'levelintro') {
+      this.drawCenteredText([`NIVEAU ${game.levelIndex + 1}/${game.levelCount}`, game.level.name, 'PREPAREZ-VOUS...']);
+    }
+    if (game.state === 'victory') this.drawVictory(game);
+  }
+
+  drawVictory(game) {
+    const ctx = this.ctx;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.fillRect(0, 0, VIEW.W, VIEW.H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COLORS.hudAccent;
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('VICTOIRE !', VIEW.W / 2, 60);
+    ctx.font = '8px monospace';
+    ctx.fillStyle = COLORS.hud;
+    game.players.forEach((p, i) => {
+      ctx.fillStyle = PLAYER_COLORS[p.index] || COLORS.hudAccent;
+      ctx.fillText(`P${i + 1}  ${formatScore(p.score)}`, VIEW.W / 2, 100 + i * 14);
+    });
+    ctx.fillStyle = COLORS.hud;
+    ctx.fillText('ENTREE pour recommencer', VIEW.W / 2, 150);
+    ctx.textAlign = 'left';
   }
 
   drawHud(game) {
@@ -52,6 +75,8 @@ export class Renderer {
       ctx.fillText(`G:${p.grenades}`, x + 74, 2);
       x += 118;
     }
+    ctx.fillStyle = COLORS.hud;
+    ctx.fillText(`NIVEAU ${game.levelIndex + 1}/${game.levelCount}`, VIEW.W - 62, 2);
     if (game.boss && game.boss.alive) {
       const bw = VIEW.W - 40;
       ctx.fillStyle = COLORS.bossBarBg;

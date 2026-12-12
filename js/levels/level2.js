@@ -1,0 +1,19 @@
+import { VIEW } from '../config.js';
+import { pack } from './level.js';
+
+/** Niveau 2 : le désert, plus de coureurs. */
+export const LEVEL2 = {
+  name: 'DESERT',
+  theme: 'desert',
+  height: VIEW.H * 7,
+  scrollSpeed: 32,
+  bossHp: 80,
+  spawns: pack([
+    [50, 'soldier', 40], [120, 'runner', 200], [180, 'soldier', 120],
+    [240, 'runner', 30], [300, 'soldier', 200], [360, 'runner', 100],
+    [420, 'soldier', 60], [460, 'turret', 180, 'ground'], [520, 'runner', 220],
+    [580, 'soldier', 140], [640, 'runner', 40], [700, 'turret', 60, 'ground'],
+    [760, 'soldier', 200], [820, 'runner', 120], [880, 'soldier', 60],
+    [940, 'runner', 170], [1000, 'turret', 120, 'ground'],
+  ]),
+};

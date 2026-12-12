@@ -1,0 +1,21 @@
+import { VIEW } from '../config.js';
+import { pack } from './level.js';
+
+/** Niveau 6 : la forteresse finale, le niveau le plus dense. */
+export const LEVEL6 = {
+  name: 'FORTERESSE',
+  theme: 'fortress',
+  height: VIEW.H * 8,
+  scrollSpeed: 42,
+  bossHp: 200,
+  spawns: pack([
+    [40, 'soldier', 30], [40, 'soldier', 220], [100, 'runner', 120],
+    [160, 'soldier', 60], [160, 'runner', 180], [230, 'turret', 120, 'ground'],
+    [300, 'soldier', 100], [360, 'runner', 40], [420, 'soldier', 200],
+    [480, 'runner', 140], [540, 'turret', 60, 'ground'], [600, 'soldier', 30],
+    [660, 'runner', 210], [720, 'soldier', 120], [780, 'turret', 180, 'ground'],
+    [850, 'runner', 70], [910, 'soldier', 160], [970, 'runner', 30],
+    [1030, 'soldier', 90], [1090, 'turret', 130, 'ground'], [1150, 'runner', 200],
+    [1210, 'soldier', 50], [1270, 'soldier', 190], [1330, 'runner', 120],
+  ]),
+};

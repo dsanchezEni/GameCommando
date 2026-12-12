@@ -8,8 +8,8 @@ import { Bullet } from '../bullet.js';
  * latéralement en sinusoïde et tire des salves aimed + des bombes lentes.
  */
 export class Boss extends Enemy {
-  constructor(x, y) {
-    super(x, y, 24, 12, 60, SCORES.boss);
+  constructor(x, y, hp = 60) {
+    super(x, y, 24, 12, hp, SCORES.boss);
     this.isBoss = true;
     this.baseY = y;
     this.t = 0;

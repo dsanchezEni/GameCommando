@@ -1,28 +1,35 @@
-import { STEP, VIEW } from '../config.js';
+import { STEP, VIEW, PLAYER } from '../config.js';
 import { Camera } from './camera.js';
 import { Renderer } from '../render/renderer.js';
 import { Player } from '../entities/player.js';
 import { Soldier } from '../entities/enemies/soldier.js';
 import { Runner } from '../entities/enemies/runner.js';
 import { Turret } from '../entities/enemies/turret.js';
-import { Level1 } from '../levels/level1.js';
+import { LEVELS } from '../levels/index.js';
+
+/** Durée de l'écran d'intro entre deux niveaux (secondes). */
+const INTRO_DURATION = 2;
 
 /**
- * Orchestrateur central : états du jeu, boucle à pas fixe, gestion des entités
- * et détection de collisions. Ne connaît ni le DOM ni le clavier directement.
+ * Orchestrateur central : états du jeu, boucle à pas fixe, gestion des entités,
+ * progression à travers les 6 niveaux et détection de collisions.
+ * Ne connaît ni le DOM ni le clavier directement.
  */
 export class Game {
   constructor({ canvas, input, audio }) {
     this.renderer = new Renderer(canvas);
     this.input = input;
     this.audio = audio;
-    this.state = 'title'; // title | playing | paused | gameover | levelclear
-    this.level = new Level1();
+    this.state = 'title'; // title | levelintro | playing | paused | gameover | levelclear | victory
+    this.levelIndex = 0;
+    this.levelCount = LEVELS.length;
+    this.level = LEVELS[0];
     this.camera = new Camera(this.level.height);
     this.players = [];
     this.entities = [];
     this.boss = null;
     this.elapsed = 0;
+    this.introTimer = 0;
   }
 
   start() {
@@ -41,43 +48,86 @@ export class Game {
     requestAnimationFrame(frame);
   }
 
-  startLevel(numPlayers) {
-    this.level = new Level1();
-    this.camera = new Camera(this.level.height);
-    this.entities = [];
-    this.boss = null;
-    this.elapsed = 0;
+  /** Nouvelle partie : niveau 1, joueurs frais, écran d'intro. */
+  startRun(numPlayers) {
     this.players = [];
     for (let i = 0; i < numPlayers; i++) {
-      const x = VIEW.W / 2 - 30 + i * 60;
-      this.players.push(new Player(x, this.camera.y + VIEW.H - 40, i, this.input, this.audio));
-      this.entities.push(this.players[i]);
+      this.players.push(new Player(0, 0, i, this.input, this.audio));
     }
-    this.state = 'playing';
+    this.loadLevel(0);
+    this.enterIntro();
+  }
+
+  /** Charge le niveau d'indice donné en conservant joueurs, scores et vies. */
+  loadLevel(index) {
+    this.levelIndex = index;
+    this.level = LEVELS[index];
+    this.camera = new Camera(this.level.height);
+    this.entities = this.players.slice();
+    this.boss = null;
+    this.elapsed = 0;
+    const baseY = this.camera.y + VIEW.H - 40;
+    this.players.forEach((p, i) => {
+      p.x = VIEW.W / 2 - 30 + i * 60;
+      p.y = baseY;
+      p.facing = { x: 0, y: -1 };
+      p.cooldown = 0;
+      p.invuln = PLAYER.INVULN_TIME;
+    });
+  }
+
+  enterIntro() {
+    this.state = 'levelintro';
+    this.introTimer = INTRO_DURATION;
   }
 
   update(dt) {
     if (this.input.pressedSystem('mute')) this.audio.toggleMute();
 
-    if (this.state === 'title') {
-      if (this.input.pressedSystem('startSolo')) this.startLevel(1);
-      else if (this.input.pressedSystem('startCoop')) this.startLevel(2);
-    } else if (this.state === 'playing') {
-      if (this.input.pressedSystem('pause')) {
-        this.state = 'paused';
-      } else {
-        this.elapsed += dt;
-        this.camera.update(dt, this.level.scrollSpeed);
-        this.level.update(dt, this);
-        for (const e of this.entities) e.update(dt, this);
-        this.resolveCollisions();
-        this.entities = this.entities.filter((e) => e.alive);
-        if (this.players.every((p) => !p.active)) this.state = 'gameover';
-      }
-    } else if (this.state === 'paused') {
-      if (this.input.pressedSystem('pause')) this.state = 'playing';
-    } else if (this.state === 'gameover' || this.state === 'levelclear') {
-      if (this.input.pressedSystem('confirm')) this.state = 'title';
+    switch (this.state) {
+      case 'title':
+        if (this.input.pressedSystem('startSolo')) this.startRun(1);
+        else if (this.input.pressedSystem('startCoop')) this.startRun(2);
+        break;
+
+      case 'levelintro':
+        this.introTimer -= dt;
+        if (this.introTimer <= 0 || this.input.pressedSystem('confirm')) this.state = 'playing';
+        break;
+
+      case 'playing':
+        if (this.input.pressedSystem('pause')) {
+          this.state = 'paused';
+        } else {
+          this.elapsed += dt;
+          this.camera.update(dt, this.level.scrollSpeed);
+          this.level.update(dt, this);
+          for (const e of this.entities) e.update(dt, this);
+          this.resolveCollisions();
+          this.entities = this.entities.filter((e) => e.alive);
+          if (this.players.every((p) => !p.active)) this.state = 'gameover';
+        }
+        break;
+
+      case 'paused':
+        if (this.input.pressedSystem('pause')) this.state = 'playing';
+        break;
+
+      case 'levelclear':
+        if (this.input.pressedSystem('confirm')) {
+          if (this.levelIndex + 1 < this.levelCount) {
+            this.loadLevel(this.levelIndex + 1);
+            this.enterIntro();
+          } else {
+            this.state = 'victory';
+          }
+        }
+        break;
+
+      case 'gameover':
+      case 'victory':
+        if (this.input.pressedSystem('confirm')) this.state = 'title';
+        break;
     }
 
     this.input.endFrame();

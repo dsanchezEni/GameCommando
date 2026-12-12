@@ -39,9 +39,11 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 
 ### Règles
 
-- Le niveau défile automatiquement vers le haut ; survivez aux vagues d'ennemis.
+- Les **6 niveaux** défilent automatiquement vers le haut ; survivez aux vagues
+  d'ennemis de chaque zone (jungle, désert, ville, base militaire, neige, forteresse).
 - En fin de niveau, la caméra se bloque et un **boss (hélicoptère)** apparaît :
-  détruisez-le pour terminer le niveau.
+  détruisez-le pour passer au niveau suivant (ses points de vie augmentent à chaque niveau).
+- Après le boss du niveau 6 : écran de **victoire** avec les scores.
 - Chaque joueur a **3 vies** et une invulnérabilité temporaire après chaque coup.
 - En mode 2 joueurs, chacun a sa propre couleur : **J1 vert kaki**, **J2 bleu**
   (sprite, balles et libellé dans le HUD).
@@ -71,7 +73,9 @@ js/entities/
   player.js  bullet.js  grenade.js  explosion.js
   enemies/               enemy.js (base) + soldier, runner, turret, boss
 js/levels/
-  level1.js              niveau 1 : décor procédural jungle, vagues de spawns, boss
+  level.js             classe Level de base + thèmes procéduraux (6 palettes)
+  level1.js ... level6.js   configuration de chaque niveau (spawns, boss, vitesse)
+  index.js             assemble les 6 niveaux dans l'ordre de progression  niveau 1 : décor procédural jungle, vagues de spawns, boss
 ```
 
 Conventions : coordonnées en pixels logiques (résolution Master System 256x192,
@@ -96,8 +100,8 @@ rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
 
 ## Pistes d'évolution
 
-- Les 5 autres niveaux du jeu original (désert, base, etc.)
 - Pickups : vies, grenades, bonus de score
+- Nouveaux types d'ennemis et véhicules (jeep, tank) par niveau
 - Véhicules ennemis (jeep, tank) et bunkers destructibles
 - Table des high-scores (localStorage)
 - Écran "GAME OVER" avec score final et possibilité de rejouer
