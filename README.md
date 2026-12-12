@@ -36,6 +36,9 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 - Écrans : titre (top 3 des records), intro de niveau, pause, **GAME OVER** avec score
   final + table des records + rejouer, **VICTOIRE** après le niveau 6
 - Effets sonores générés en WebAudio (tir, explosion, hit), touche M pour couper le son
+- **Écran d'options** (`3` ou `O` au titre) : volume 0-10 et difficulté
+  FACILE / NORMAL / DIFFICILE, persistés en `localStorage`. La difficulté agit
+  sur les HP des ennemis (dont le boss) et la vitesse des balles ennemies.
 
 ## Comment jouer
 
@@ -48,8 +51,10 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 | Touche | Action |
 |---|---|
 | `1` / `2` | Écran titre : démarrer en solo ou en coop |
+| `3` ou `O` | Écran titre : options (volume, difficulté) |
 | `P` | Pause / reprendre |
 | `M` | Activer / couper le son |
+| `Échap` | Retour au titre depuis les options |
 | `Entrée` / `Espace` | Valider (niveau suivant, rejouer, nom de record...) |
 
 ### Règles
@@ -89,6 +94,7 @@ js/core/
   camera.js              défilement vertical et verrouillage en fin de niveau
   audio.js               effets sonores générés en WebAudio
   scores.js              high-scores persistés (localStorage, top 10 + repli mémoire)
+  options.js             options persistées (volume 0-10, difficulté) + multiplicateurs
   utils.js               helpers purs (clamp, AABB, hash déterministe...)
 js/render/
   renderer.js            dessin d'une frame : décor, entités, HUD, écrans d'état
@@ -131,6 +137,6 @@ rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
 
 ## Pistes d'évolution
 
-- Écran des options (volume, difficulté)
 - Nouveaux patterns d'attaque pour le boss selon le niveau
 - Les bunkers bloquent les déplacements (collision solide)
+- Mode "attract" (démo auto) sur l'écran titre

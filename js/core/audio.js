@@ -10,6 +10,12 @@ export class Audio {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.volume = 0.7; // multiplicateur global (0..1), réglé par les options
+  }
+
+  /** Règle le volume global (0..1) : s'applique à tous les effets. */
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
   }
 
   /**
@@ -43,8 +49,8 @@ export class Audio {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + duration);
-    // Enveloppe : volume constant puis décroissance rapide vers zéro.
-    gain.gain.setValueAtTime(volume, t0);
+    // Enveloppe : volume constant (pondéré par le volume global) puis décroissance rapide vers zéro.
+    gain.gain.setValueAtTime(volume * this.volume, t0);
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
     osc.connect(gain).connect(this.ctx.destination);
     osc.start(t0);
@@ -65,7 +71,7 @@ export class Audio {
     for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
     const src = this.ctx.createBufferSource();
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(volume, t0);
+    gain.gain.setValueAtTime(volume * this.volume, t0);
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
     src.buffer = buffer;
     src.connect(gain).connect(this.ctx.destination);

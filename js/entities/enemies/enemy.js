@@ -49,10 +49,12 @@ export class Enemy extends Entity {
   shootAtPlayer(game, speed = BULLET.ENEMY_SPEED) {
     const target = nearestAlive(this, game.players.filter((pl) => pl.active));
     if (!target) return;
+    // La difficulté agit aussi sur la vitesse des balles ennemies.
+    const effectiveSpeed = speed * (game.options?.difficulty?.bullet ?? 1);
     const dx = target.cx - this.cx;
     const dy = target.cy - this.cy;
     const len = Math.hypot(dx, dy) || 1;
-    game.addEntity(new Bullet(this.cx, this.cy, (dx / len) * speed, (dy / len) * speed, 'enemy'));
+    game.addEntity(new Bullet(this.cx, this.cy, (dx / len) * effectiveSpeed, (dy / len) * effectiveSpeed, 'enemy'));
     game.audio.enemyShoot();
   }
 

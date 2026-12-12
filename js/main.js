@@ -8,6 +8,7 @@ import { VIEW, SCALE } from './config.js';
 import { Input } from './core/input.js';
 import { Audio } from './core/audio.js';
 import { HighScores } from './core/scores.js';
+import { Options } from './core/options.js';
 import { Game } from './core/game.js';
 
 // Récupère le canvas et fixe sa taille réelle en pixels (logique x SCALE).
@@ -24,5 +25,6 @@ ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 const input = new Input(window);
 const audio = new Audio();
 const highScores = new HighScores(); // localStorage du navigateur
-const game = new Game({ canvas, input, audio, highScores });
+const options = new Options(); // volume + difficulté persistés (localStorage)
+const game = new Game({ canvas, input, audio, highScores, options });
 game.start();

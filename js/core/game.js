@@ -2,6 +2,7 @@ import { STEP, VIEW, PLAYER, PICKUP } from '../config.js';
 import { Camera } from './camera.js';
 import { Renderer } from '../render/renderer.js';
 import { LETTERS, NAME_LENGTH } from './scores.js';
+import { Options, VOLUME_MAX } from './options.js';
 import { Player } from '../entities/player.js';
 import { Soldier } from '../entities/enemies/soldier.js';
 import { Runner } from '../entities/enemies/runner.js';
@@ -34,13 +35,17 @@ export class Game {
    * @param input instance de Input (clavier)
    * @param audio instance de Audio (effets sonores)
    * @param highScores instance de HighScores (table des records)
+   * @param options instance de Options (volume + difficulté), optionnel
    */
-  constructor({ canvas, input, audio, highScores }) {
+  constructor({ canvas, input, audio, highScores, options }) {
     this.renderer = new Renderer(canvas);
     this.input = input;
     this.audio = audio;
     this.highScores = highScores;
-    // États possibles : title | levelintro | playing | paused | gameover | levelclear | victory | nameentry
+    this.options = options ?? new Options(); // volume + difficulté persistés
+    this.optionRow = 0; // ligne sélectionnée dans l'écran d'options (0=volume, 1=difficulté)
+    this.audio.setVolume(this.options.volume / VOLUME_MAX);
+    // États possibles : title | options | levelintro | playing | paused | gameover | levelclear | victory | nameentry
     this.state = 'title';
     this.levelIndex = 0;
     this.levelCount = LEVEL_COUNT;
@@ -170,9 +175,14 @@ export class Game {
 
     switch (this.state) {
       case 'title':
-        // 1 = solo, 2 = coop
+        // 1 = solo, 2 = coop, 3/O = options
         if (this.input.pressedSystem('startSolo')) this.startRun(1);
         else if (this.input.pressedSystem('startCoop')) this.startRun(2);
+        else if (this.input.pressedSystem('options')) this.state = 'options';
+        break;
+
+      case 'options':
+        this.updateOptions();
         break;
 
       case 'levelintro':
@@ -225,6 +235,44 @@ export class Game {
     }
 
     this.input.endFrame();
+  }
+
+  /**
+   * Écran d'options : HAUT/BAS = changer de ligne, GAUCHE/DROITE = régler la
+   * valeur, ENTREE/ECHAP = retour au titre. Le volume s'applique immédiatement.
+   */
+  updateOptions() {
+    const o = this.options;
+    // Navigation entre les 2 lignes (volume, difficulté) avec les touches du joueur 1.
+    if (this.input.pressed(0, 'up') || this.input.pressed(0, 'down')) {
+      this.optionRow = (this.optionRow + 1) % 2;
+      this.audio.ensure();
+      this.audio.pickup();
+    }
+    if (this.optionRow === 0) {
+      // Ligne volume : 0..10, appliqué aussitôt à l'audio.
+      if (this.input.pressed(0, 'left')) {
+        o.setVolume(o.volume - 1);
+        this.audio.setVolume(o.volume / VOLUME_MAX);
+        this.audio.ensure();
+        this.audio.pickup();
+      } else if (this.input.pressed(0, 'right')) {
+        o.setVolume(o.volume + 1);
+        this.audio.setVolume(o.volume / VOLUME_MAX);
+        this.audio.ensure();
+        this.audio.pickup();
+      }
+    } else if (this.input.pressed(0, 'left') || this.input.pressed(0, 'right')) {
+      // Ligne difficulté : FACILE / NORMAL / DIFFICILE (cyclique).
+      this.audio.ensure();
+      this.audio.pickup();
+      o.cycleDifficulty(this.input.pressed(0, 'right') ? 1 : -1);
+    }
+    // Retour au titre.
+    if (this.input.pressedSystem('back') || this.input.pressedSystem('confirm')) {
+      o.save();
+      this.state = 'title';
+    }
   }
 
   /**
@@ -331,7 +379,13 @@ export class Game {
     else if (type === 'jeep') enemy = new Jeep(x, y);
     else if (type === 'tank') enemy = new Tank(x, y);
     else if (type === 'bunker') enemy = new Bunker(x, y);
-    if (enemy) this.addEntity(enemy);
+    if (enemy) {
+      // La difficulté applique un multiplicateur de HP à tous les ennemis.
+      const mult = this.options.difficulty.hp;
+      enemy.hp = Math.max(1, Math.round(enemy.hp * mult));
+      enemy.maxHp = enemy.hp;
+      this.addEntity(enemy);
+    }
   }
 
   /** Appelé par le boss à sa mort : niveau terminé. */

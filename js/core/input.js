@@ -39,7 +39,9 @@ const SYSTEM_KEYS = {
   mute: ['KeyM'],
   startSolo: ['Digit1'],
   startCoop: ['Digit2'],
+  options: ['Digit3', 'KeyO'],
   confirm: ['Enter', 'Space'],
+  back: ['Escape'],
 };
 
 /** Ensemble de tous les codes interceptés (pour preventDefault). */

@@ -71,6 +71,10 @@ export class Level {
       this.bossSpawned = true;
       cam.lock();
       game.boss = new Boss(VIEW.W / 2 - 12, cam.y - 20, this.bossHp);
+      // La difficulté s'applique aussi au boss (multiplicateur de HP).
+      const mult = game.options?.difficulty?.hp ?? 1;
+      game.boss.hp = Math.max(1, Math.round(game.boss.hp * mult));
+      game.boss.maxHp = game.boss.hp;
       game.addEntity(game.boss);
     }
   }

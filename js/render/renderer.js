@@ -1,5 +1,6 @@
 import { VIEW, COLORS, PLAYER_COLORS } from '../config.js';
-import { formatScore } from '../core/utils.js';
+import { formatScore, clamp } from '../core/utils.js';
+import { VOLUME_MAX } from '../core/options.js';
 
 /**
  * Responsable du dessin d'une frame complète : fond du niveau, entités,
@@ -30,6 +31,10 @@ export class Renderer {
       // L'écran titre affiche aussi le top 3 des records.
       this.lastScores = game.highScores.top(3);
       this.drawTitle();
+      return;
+    }
+    if (game.state === 'options') {
+      this.drawOptions(game);
       return;
     }
     // Fond procédural du niveau, puis toutes les entités du monde.
@@ -181,6 +186,49 @@ export class Renderer {
   }
 
   /**
+   * Écran d'options : volume (barre de 10 blocs) et difficulté (FACILE /
+   * NORMAL / DIFFICILE). La ligne sélectionnée est surlignée en jaune.
+   */
+  drawOptions(game) {
+    const ctx = this.ctx;
+    const o = game.options;
+    ctx.fillStyle = '#0d1f0d';
+    ctx.fillRect(0, 0, VIEW.W, VIEW.H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COLORS.hudAccent;
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('OPTIONS', VIEW.W / 2, 36);
+
+    const rows = [
+      { label: 'VOLUME', y: 76 },
+      { label: 'DIFFICULTE', y: 100 },
+    ];
+    ctx.font = '8px monospace';
+    rows.forEach((row, i) => {
+      const selected = i === game.optionRow;
+      ctx.fillStyle = selected ? '#ffe066' : COLORS.hud;
+      ctx.fillText(row.label, VIEW.W / 2, row.y);
+      if (i === 0) {
+        // Barre de volume : 10 blocs, ceux <= volume sont remplis.
+        const bw = 8;
+        for (let b = 0; b < VOLUME_MAX; b++) {
+          ctx.fillStyle = b < o.volume ? '#7ec850' : '#2c3e2a';
+          ctx.fillRect(VIEW.W / 2 - (VOLUME_MAX * bw) / 2 + b * bw, row.y + 6, bw - 1, 6);
+        }
+      } else {
+        ctx.fillStyle = selected ? '#ffe066' : COLORS.hud;
+        ctx.fillText(`< ${o.difficulty.label} >`, VIEW.W / 2, row.y + 8);
+      }
+    });
+
+    ctx.font = '6px monospace';
+    ctx.fillStyle = COLORS.hud;
+    ctx.fillText('HAUT/BAS : ligne    GAUCHE/DROITE : regler', VIEW.W / 2, 140);
+    ctx.fillText('ENTREE ou ECHAP : retour', VIEW.W / 2, 150);
+    ctx.textAlign = 'left';
+  }
+
+  /**
    * Écran titre : nom du jeu, choix du mode (1 ou 2 joueurs), top 3 des
    * records et message clignotant (une frame sur deux, via performance.now).
    */
@@ -194,9 +242,10 @@ export class Renderer {
     ctx.fillText('SECRET COMMAND', VIEW.W / 2, 36);
     ctx.fillStyle = COLORS.hud;
     ctx.font = '8px monospace';
-    ctx.fillText('1 - 1 JOUEUR', VIEW.W / 2, 62);
-    ctx.fillText('2 - 2 JOUEURS', VIEW.W / 2, 74);
-    this.drawScores(ctx, VIEW.W / 2, 92, this.lastScores || [], 3);
+    ctx.fillText('1 - 1 JOUEUR', VIEW.W / 2, 60);
+    ctx.fillText('2 - 2 JOUEURS', VIEW.W / 2, 72);
+    ctx.fillText('3 - OPTIONS', VIEW.W / 2, 84);
+    this.drawScores(ctx, VIEW.W / 2, 102, this.lastScores || [], 3);
     if (Math.floor(performance.now() / 500) % 2 === 0) {
       ctx.fillStyle = COLORS.hudAccent;
       ctx.font = '8px monospace';
