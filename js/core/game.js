@@ -350,10 +350,19 @@ export class Game {
   /**
    * Lâche éventuellement un pickup à la position donnée (à la mort d'un ennemi).
    * Le type est tiré aléatoirement avec pondération (la vie est rare).
+   *
+   * La position est ramenée (clamp) dans le viewport visible, avec une marge :
+   * le bonus apparaît donc toujours à l'écran (vers le milieu), jamais hors
+   * de portée — l'attraction vers le joueur fait le reste.
    */
   maybeDropPickup(x, y) {
     if (Math.random() >= PICKUP.CHANCE) return;
-    this.addEntity(new Pickup(x, y, randomPickupKind()));
+    const cam = this.camera;
+    const margeX = 20;
+    const margeY = 24;
+    const sx = Math.max(cam.x + margeX, Math.min(cam.x + VIEW.W - margeX, x));
+    const sy = Math.max(cam.y + margeY, Math.min(cam.y + VIEW.H - margeY, y));
+    this.addEntity(new Pickup(sx, sy, randomPickupKind()));
   }
 
   /**

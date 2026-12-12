@@ -31,8 +31,9 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 - **Mode 2 joueurs simultané**, chacun avec sa propre couleur (J1 vert kaki, J2 bleu)
 - Grenades à dégâts de zone, explosions, tirs aimed ennemis
 - **Pickups** lâchés par les ennemis vaincus (18 % de chance) : `$` = +500 points,
-  `G` = +3 grenades, `V` = +1 vie (rare) — ils sont **attirés vers le joueur** le plus
-  proche (effet aimant), donc toujours atteignables même lâchés en haut de l'écran
+  `G` = +3 grenades, `V` = +1 vie (rare) — ils apparaissent **dans la zone visible de
+  l'écran** (position ramenée dans le viewport) puis sont **attirés vers le joueur** le
+  plus proche (effet aimant) : toujours atteignables, même lâchés en haut de l'écran
 - **High-scores** : top 10 persisté en `localStorage`. La saisie de nom façon arcade
   (3 lettres) est proposée **à chaque fin de partie** (game over ou victoire) ; seuls
   les scores qui entrent dans le top 10 sont enregistrés
