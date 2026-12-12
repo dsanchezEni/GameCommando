@@ -37,6 +37,7 @@ export class Enemy extends Entity {
       game.audio.explosion();
       const player = game.players[ownerIndex];
       if (player) player.score += this.scoreValue;
+      game.maybeDropPickup(this.cx, this.cy); // chance de lâcher un bonus
       if (this.isBoss) game.onBossDefeated();
     }
   }

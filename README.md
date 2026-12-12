@@ -30,6 +30,8 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 - **3 types d'ennemis** + un **boss hélicoptère** en fin de chaque niveau
 - **Mode 2 joueurs simultané**, chacun avec sa propre couleur (J1 vert kaki, J2 bleu)
 - Grenades à dégâts de zone, explosions, tirs aimed ennemis
+- **Pickups** lâchés par les ennemis vaincus (18 % de chance) : `$` = +500 points,
+  `G` = +3 grenades, `V` = +1 vie (rare) — ils tombent lentement et se ramassent au contact
 - **High-scores** : top 10 persisté en `localStorage`, saisie de nom façon arcade (3 lettres)
 - Écrans : titre (top 3 des records), intro de niveau, pause, **GAME OVER** avec score
   final + table des records + rejouer, **VICTOIRE** après le niveau 6
@@ -93,7 +95,7 @@ js/render/
   sprites.js             sprites pixel-art définis en code (grille de caractères)
 js/entities/
   entity.js              classe de base (position, vélocité, collision AABB)
-  player.js  bullet.js  grenade.js  explosion.js
+  player.js  bullet.js  grenade.js  explosion.js  pickup.js
   enemies/               enemy.js (base) + soldier, runner, turret, boss (hélicoptère)
 js/levels/
   level.js               classe Level de base + 6 thèmes procéduraux + helper pack()
@@ -126,7 +128,6 @@ rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
 
 ## Pistes d'évolution
 
-- Pickups : vies, grenades, bonus de score
 - Nouveaux ennemis et véhicules (jeep, tank) par niveau
 - Bunkers destructibles
 - Écran des options (volume, difficulté)

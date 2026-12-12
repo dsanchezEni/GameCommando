@@ -1,4 +1,4 @@
-import { STEP, VIEW, PLAYER } from '../config.js';
+import { STEP, VIEW, PLAYER, PICKUP } from '../config.js';
 import { Camera } from './camera.js';
 import { Renderer } from '../render/renderer.js';
 import { LETTERS, NAME_LENGTH } from './scores.js';
@@ -6,6 +6,7 @@ import { Player } from '../entities/player.js';
 import { Soldier } from '../entities/enemies/soldier.js';
 import { Runner } from '../entities/enemies/runner.js';
 import { Turret } from '../entities/enemies/turret.js';
+import { Pickup, randomPickupKind } from '../entities/pickup.js';
 import { createLevel, LEVEL_COUNT } from '../levels/index.js';
 
 /** Durée de l'écran d'intro entre deux niveaux (secondes). */
@@ -281,6 +282,27 @@ export class Game {
         }
       }
     }
+
+    // ramassage des pickups par les joueurs
+    const pickups = this.entities.filter((e) => e.isPickup && e.alive);
+    for (const pk of pickups) {
+      for (const p of players) {
+        if (pk.alive && pk.overlaps(p)) {
+          pk.alive = false; // le pickup est consommé
+          pk.applyTo(p);
+          this.audio.pickup();
+        }
+      }
+    }
+  }
+
+  /**
+   * Lâche éventuellement un pickup à la position donnée (à la mort d'un ennemi).
+   * Le type est tiré aléatoirement avec pondération (la vie est rare).
+   */
+  maybeDropPickup(x, y) {
+    if (Math.random() >= PICKUP.CHANCE) return;
+    this.addEntity(new Pickup(x, y, randomPickupKind()));
   }
 
   /**

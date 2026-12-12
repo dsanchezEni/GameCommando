@@ -57,6 +57,19 @@ export const EXPLOSION = {
 /** Vitesse de défilement vertical par défaut des niveaux (px/s). */
 export const SCROLL_SPEED = 30;
 
+/** Constantes des pickups (bonus lâchés par les ennemis vaincus). */
+export const PICKUP = {
+  W: 10,
+  H: 10,
+  FALL_SPEED: 26,   // vitesse de descente (px/s)
+  CHANCE: 0.18,     // probabilité de drop à la mort d'un ennemi
+  SCORE_VALUE: 500, // points du bonus de score
+  GRENADE_AMOUNT: 3, // grenades rendues par un pickup grenade
+  MAX_GRENADES: 9,  // plafond de grenades
+  MAX_LIVES: 9,     // plafond de vies
+  LIFE_WEIGHT: 0.15, // poids relatif du pickup vie (rare) parmi les drops
+};
+
 /** Points rapportés par type d'ennemi vaincu. */
 export const SCORES = {
   runner: 50,
