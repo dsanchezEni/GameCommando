@@ -1,9 +1,10 @@
 {
   "name": "secret-command-web",
   "version": "0.1.0",
-  "description": "Clone navigateur de Secret Command (Master System, 1987) en HTML/CSS/JS vanilla.",
+  "description": "Clone navigateur de Secret Command (Master System, 1987) en HTML/CSS/JS vanilla. Tests headless dans tests/ (npm test).",
   "type": "module",
   "scripts": {
-    "start": "npx --yes http-server -p 8000 -c-1"
+    "start": "npx --yes http-server -p 8000 -c-1",
+    "test": "node tests/run-all.mjs"
   }
 }

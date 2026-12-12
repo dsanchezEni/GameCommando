@@ -120,6 +120,7 @@ js/levels/
   level.js               classe Level de base + 6 thèmes procéduraux + helper pack()
   level1.js ... level6.js  configuration de chaque niveau (spawns, boss, vitesse)
   index.js               LEVEL_CONFIGS + createLevel() (instance neuve par chargement)
+tests/                   tests headless Node (un fichier par suite) + run-all.mjs (npm test)
 ```
 
 Conventions : coordonnées en pixels logiques (résolution Master System 256x192,
@@ -140,13 +141,21 @@ rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
 
 ## Vérification
 
+Les tests headless (Node, canvas/clavier factices) vivent dans **`tests/`**, un fichier
+par suite, rejouables à tout moment :
+
+```bash
+npm test                 # lance toutes les suites (tests/run-all.mjs)
+node tests/smoke-test.mjs   # ou une suite individuellement
+```
+
+Suites disponibles : `smoke` (partie complète, 6 niveaux, régression relance),
+`camera` (défilement piloté), `pickup` / `pickup-spawn` (bonus), `nameentry`
+(saisie de nom à chaque fin de partie), `vehicle` (jeep/tank), `bunker`,
+`options` (volume/difficulté), `music` (séquenceur), `color` (couleurs J1/J2).
+
 - Syntaxe de chaque module validée avec `node --check`.
-- Simulation headless (Node, canvas/clavier factices) : **25 assertions**, toutes passées :
-  - unité : high-scores (tri, rang, limite de 10, persistance, qualification)
-  - partie complète : titre → intro → 6 niveaux traversables → victoire → rejouer
-  - régression : après un redémarrage, ennemis et boss respawnent bien
-  - game over → saisie de nom arcade → record sauvegardé → rejouer
-  - pause, grenade/explosion, collisions de tir et attribution du score
+- 10/10 suites passent en l'état.
 
 ## Pistes d'évolution
 
