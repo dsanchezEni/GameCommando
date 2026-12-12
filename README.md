@@ -7,7 +7,8 @@ le navigateur.
 
 Projet réalisé en **HTML / CSS / JavaScript vanilla**, sans aucune dépendance ni
 build : pas de framework, pas de bibliothèque, pas d'assets externes (les sprites
-sont des pixel-arts définis en code, les sons sont générés en WebAudio).
+sont des pixel-arts définis en code, les sons sont générés en WebAudio). Tout le
+code est commenté (en-têtes de module, JSDoc, commentaires inline en français).
 
 ## Lancer le jeu
 
@@ -23,6 +24,17 @@ npm start            # lance un serveur sur http://localhost:8000
 
 Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 
+## Fonctionnalités
+
+- **6 niveaux** avec défilement vertical automatique et thèmes procéduraux distincts
+- **3 types d'ennemis** + un **boss hélicoptère** en fin de chaque niveau
+- **Mode 2 joueurs simultané**, chacun avec sa propre couleur (J1 vert kaki, J2 bleu)
+- Grenades à dégâts de zone, explosions, tirs aimed ennemis
+- **High-scores** : top 10 persisté en `localStorage`, saisie de nom façon arcade (3 lettres)
+- Écrans : titre (top 3 des records), intro de niveau, pause, **GAME OVER** avec score
+  final + table des records + rejouer, **VICTOIRE** après le niveau 6
+- Effets sonores générés en WebAudio (tir, explosion, hit), touche M pour couper le son
+
 ## Comment jouer
 
 | Action | Joueur 1 | Joueur 2 |
@@ -36,25 +48,28 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 | `1` / `2` | Écran titre : démarrer en solo ou en coop |
 | `P` | Pause / reprendre |
 | `M` | Activer / couper le son |
+| `Entrée` / `Espace` | Valider (niveau suivant, rejouer, nom de record...) |
 
 ### Règles
 
-- Les **6 niveaux** défilent automatiquement vers le haut ; survivez aux vagues
-  d'ennemis de chaque zone (jungle, désert, ville, base militaire, neige, forteresse).
-- En fin de niveau, la caméra se bloque et un **boss (hélicoptère)** apparaît :
-  détruisez-le pour passer au niveau suivant (ses points de vie augmentent à chaque niveau).
-- Après le boss du niveau 6 : écran de **victoire** avec les scores.
+- Survivez aux vagues d'ennemis de chaque zone ; en fin de niveau, la caméra se
+  bloque et le **boss** apparaît — détruisez-le pour passer au niveau suivant.
 - Chaque joueur a **3 vies** et une invulnérabilité temporaire après chaque coup.
-- En mode 2 joueurs, chacun a sa propre couleur : **J1 vert kaki**, **J2 bleu**
-  (sprite, balles et libellé dans le HUD).
-- Les ennemis vaincus rapportent des points au tireur ; grenades et explosions
-  infligent des dégâts de zone.
-- **High-scores** : top 10 persisté en `localStorage`. En fin de partie (victoire
-  ou game over), si votre score le mérite, saisissez votre nom façon arcade
-  (3 lettres : HAUT/BAS = lettre, GAUCHE/DROITE = curseur, ESPACE/ENTRÉE = valider).
-  Le top 3 s'affiche aussi sur l'écran titre.
-- L'écran **GAME OVER** affiche le score final de chaque joueur, la table des
-  meilleurs scores et permet de rejouer directement (`Entrée`).
+- Les ennemis vaincus rapportent des points au tireur.
+- En fin de partie (victoire ou game over), si votre score entre dans le top 10,
+  saisissez votre nom : `HAUT/BAS` = lettre suivante/précédente, `GAUCHE/DROITE` =
+  curseur, `ESPACE`/`ENTRÉE` = valider.
+
+### Les 6 niveaux
+
+| # | Nom | Thème | Vitesse | Boss (HP) | Spécificité |
+|---|---|---|---|---|---|
+| 1 | Jungle | vert | 30 | 60 | niveau d'origine, vagues mixtes |
+| 2 | Désert | sable | 32 | 80 | plus de coureurs |
+| 3 | City | gris urbain | 34 | 100 | soldats en rangs, tourelles |
+| 4 | Base militaire | kaki | 36 | 120 | niveau plus long, assaut soutenu |
+| 5 | Neige | blanc/bleu | 38 | 150 | nombreux coureurs rapides |
+| 6 | Forteresse | rouge sombre | 42 | 200 | le plus dense, victoire à la clé |
 
 ## Architecture du code
 
@@ -64,13 +79,14 @@ Séparation en couches, modules ES (`js/`), un fichier = une responsabilité :
 index.html               page hôte (canvas + aide clavier)
 css/style.css            mise en page "borne d'arcade"
 js/config.js             constantes globales (vitesses, dégâts, scores, couleurs)
-js/main.js               amorçage uniquement
+js/main.js               point d'entrée : assemble les dépendances et lance la boucle
 js/core/
-  game.js                orchestrateur : états, boucle à pas fixe (60 Hz), collisions
+  game.js                orchestrateur : machine à états, boucle à pas fixe (60 Hz),
+                         entités, collisions, progression des niveaux, high-scores
   input.js               clavier, bindings J1/J2 + touches système (via e.code)
   camera.js              défilement vertical et verrouillage en fin de niveau
   audio.js               effets sonores générés en WebAudio
-  scores.js              high-scores persistés (localStorage, top 10)
+  scores.js              high-scores persistés (localStorage, top 10 + repli mémoire)
   utils.js               helpers purs (clamp, AABB, hash déterministe...)
 js/render/
   renderer.js            dessin d'une frame : décor, entités, HUD, écrans d'état
@@ -78,38 +94,39 @@ js/render/
 js/entities/
   entity.js              classe de base (position, vélocité, collision AABB)
   player.js  bullet.js  grenade.js  explosion.js
-  enemies/               enemy.js (base) + soldier, runner, turret, boss
+  enemies/               enemy.js (base) + soldier, runner, turret, boss (hélicoptère)
 js/levels/
-  level.js             classe Level de base + thèmes procéduraux (6 palettes)
-  level1.js ... level6.js   configuration de chaque niveau (spawns, boss, vitesse)
-  index.js             assemble les 6 niveaux dans l'ordre de progression
+  level.js               classe Level de base + 6 thèmes procéduraux + helper pack()
+  level1.js ... level6.js  configuration de chaque niveau (spawns, boss, vitesse)
+  index.js               LEVEL_CONFIGS + createLevel() (instance neuve par chargement)
 ```
 
 Conventions : coordonnées en pixels logiques (résolution Master System 256x192,
 rendu agrandi x3 en `image-rendering: pixelated`), boucle de jeu à **pas fixe**
-(accumulateur + `requestAnimationFrame`), commentaires en français, code en anglais.
+(accumulateur + `requestAnimationFrame`), code en anglais, commentaires en français.
 
-## Ennemis du prototype
+## Ennemis
 
 | Ennemi | Comportement | Points |
 |---|---|---|
 | Soldat | Avance vers le bas, tire des balles aimed | 100 |
 | Coureur | Fonce sur le joueur le plus proche, sans tirer | 50 |
-| Tourelle | Fixe au sol, résistante, tir fréquent | 200 |
+| Tourelle | Fixe au sol, résistante (5 HP), tir fréquent | 200 |
 | Boss (hélicoptère) | Vol sinusoïdal, salves aimed + bombes lentes | 5000 |
 
 ## Vérification
 
 - Syntaxe de chaque module validée avec `node --check`.
-- Simulation headless (Node, canvas/clavier factices) : 18 assertions couvrant les
-  transitions d'état (titre → partie → boss → victoire / game over), la pause, les
-  grenades/explosions, les collisions de tir et le score — toutes passées.
+- Simulation headless (Node, canvas/clavier factices) : **25 assertions**, toutes passées :
+  - unité : high-scores (tri, rang, limite de 10, persistance, qualification)
+  - partie complète : titre → intro → 6 niveaux traversables → victoire → rejouer
+  - régression : après un redémarrage, ennemis et boss respawnent bien
+  - game over → saisie de nom arcade → record sauvegardé → rejouer
+  - pause, grenade/explosion, collisions de tir et attribution du score
 
 ## Pistes d'évolution
 
 - Pickups : vies, grenades, bonus de score
-- Nouveaux types d'ennemis et véhicules (jeep, tank) par niveau
+- Nouveaux ennemis et véhicules (jeep, tank) par niveau
+- Bunkers destructibles
 - Écran des options (volume, difficulté)
-- Véhicules ennemis (jeep, tank) et bunkers destructibles
-- Table des high-scores (localStorage)
-- Écran "GAME OVER" avec score final et possibilité de rejouer
