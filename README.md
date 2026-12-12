@@ -75,7 +75,7 @@ js/entities/
 js/levels/
   level.js             classe Level de base + thèmes procéduraux (6 palettes)
   level1.js ... level6.js   configuration de chaque niveau (spawns, boss, vitesse)
-  index.js             assemble les 6 niveaux dans l'ordre de progression  niveau 1 : décor procédural jungle, vagues de spawns, boss
+  index.js             assemble les 6 niveaux dans l'ordre de progression
 ```
 
 Conventions : coordonnées en pixels logiques (résolution Master System 256x192,
