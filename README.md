@@ -40,6 +40,9 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 - Écrans : titre (top 3 des records), intro de niveau, pause, **GAME OVER** avec score
   final + table des records + rejouer, **VICTOIRE** après le niveau 6
 - Effets sonores générés en WebAudio (tir, explosion, hit), touche M pour couper le son
+- **Musique d'ambiance procédurale par niveau** (séquenceur chiptune WebAudio :
+  basse + lead en doubles croches, motif et tempo propres à chaque niveau,
+  du lent/aérien neige au rapide/sombre forteresse) — respecte volume et muet
 - **Écran d'options** (`3` ou `O` au titre) : volume 0-10 et difficulté
   FACILE / NORMAL / DIFFICILE, persistés en `localStorage`. La difficulté agit
   sur les HP des ennemis (dont le boss) et la vitesse des balles ennemies.
@@ -73,7 +76,7 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 
 ### Les 6 niveaux
 
-| # | Nom | Thème | Vitesse | Boss (HP) | Spécificité |
+| # | Nom | Thème | Vitesse | Boss (HP) | Musique | Spécificité |
 |---|---|---|---|---|---|
 | 1 | Jungle | vert | 30 | 60 | niveau d'origine, vagues mixtes |
 | 2 | Désert | sable | 32 | 80 | plus de coureurs |

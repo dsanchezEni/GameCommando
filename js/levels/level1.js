@@ -12,6 +12,12 @@ export const LEVEL1 = {
   height: VIEW.H * 7,
   scrollSpeed: 30,
   bossHp: 60,
+  // Thème musical : La mineur, 96 BPM (numéros MIDI, 0 = silence)
+  music: {
+    tempo: 96,
+    bass: [45, 0, 45, 0, 48, 0, 45, 0, 43, 0, 43, 0, 50, 0, 48, 0],
+    lead: [57, 0, 55, 0, 52, 0, 55, 0, 57, 0, 60, 0, 58, 0, 55, 0],
+  },
   spawns: pack([
     [40, 'soldier', 60], [170, 'soldier', 140], [300, 'soldier', 30],
     [200, 'soldier', 200], [330, 'soldier', 30], [460, 'soldier', 210],

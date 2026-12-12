@@ -42,6 +42,7 @@ export class Level {
     this.height = config.height ?? VIEW.H * 7; // hauteur du monde en px
     this.scrollSpeed = config.scrollSpeed ?? SCROLL_SPEED;
     this.theme = THEMES[config.theme] || THEMES.jungle;
+    this.music = config.music ?? null; // motif musical du niveau (voir audio.js)
     this.bossHp = config.bossHp ?? 60;
     // Copie triée par y et remise à zéro des flags de spawn.
     this.spawns = (config.spawns || [])

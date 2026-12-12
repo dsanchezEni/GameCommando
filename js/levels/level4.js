@@ -13,6 +13,12 @@ export const LEVEL4 = {
   height: VIEW.H * 8,
   scrollSpeed: 36,
   bossHp: 120,
+  // Thème musical : Sol mineur martial, 128 BPM
+  music: {
+    tempo: 128,
+    bass: [43, 0, 43, 0, 46, 0, 43, 0, 41, 0, 41, 0, 48, 0, 46, 0],
+    lead: [55, 0, 53, 0, 50, 0, 53, 0, 55, 0, 58, 0, 56, 0, 53, 0],
+  },
   spawns: pack([
     [50, 'soldier', 60], [110, 'runner', 190], [170, 'soldier', 130],
     [240, 'turret', 50, 'ground'], [300, 'runner', 30], [360, 'soldier', 210],

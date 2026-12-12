@@ -13,6 +13,12 @@ export const LEVEL5 = {
   height: VIEW.H * 8,
   scrollSpeed: 38,
   bossHp: 150,
+  // Thème musical : Do majeur aérien, 92 BPM
+  music: {
+    tempo: 92,
+    bass: [48, 0, 48, 0, 52, 0, 48, 0, 45, 0, 45, 0, 50, 0, 48, 0],
+    lead: [60, 0, 64, 0, 67, 0, 64, 0, 65, 0, 69, 0, 67, 0, 64, 0],
+  },
   spawns: pack([
     [50, 'runner', 40], [110, 'soldier', 200], [170, 'runner', 120],
     [230, 'runner', 220], [300, 'soldier', 60], [360, 'turret', 160, 'ground'],

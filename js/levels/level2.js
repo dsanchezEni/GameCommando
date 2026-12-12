@@ -13,6 +13,12 @@ export const LEVEL2 = {
   height: VIEW.H * 7,
   scrollSpeed: 32,
   bossHp: 80,
+  // Thème musical : Ré, ambiance phrygienne, 112 BPM
+  music: {
+    tempo: 112,
+    bass: [50, 0, 50, 0, 53, 0, 50, 0, 48, 0, 48, 0, 55, 0, 53, 0],
+    lead: [62, 0, 61, 0, 65, 0, 62, 0, 60, 0, 62, 0, 65, 0, 67, 0],
+  },
   spawns: pack([
     [50, 'soldier', 40], [120, 'runner', 200], [180, 'soldier', 120],
     [240, 'runner', 30], [300, 'soldier', 200], [360, 'runner', 100],

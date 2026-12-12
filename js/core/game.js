@@ -103,6 +103,10 @@ export class Game {
     this.levelIndex = index;
     this.level = createLevel(index);
     this.camera = new Camera(this.level.height);
+    // Musique d'ambiance propre au niveau (le contexte audio est réveillé au
+    // premier geste utilisateur, donc au lancement de la partie).
+    this.audio.ensure();
+    this.audio.startMusic(this.level.music);
     // Les joueurs restent dans la liste des entités, tout le reste est vidé.
     this.entities = this.players.slice();
     this.boss = null;
@@ -132,6 +136,7 @@ export class Game {
    */
   endRun(nextState) {
     this.nextEndState = nextState;
+    this.audio.stopMusic(); // la musique du niveau s'arrête à la fin de la partie
     this.pendingEntries = this.players.map((p) => ({ playerIndex: p.index, score: p.score }));
     if (this.pendingEntries.length > 0) this.startNameEntry();
     else this.state = nextState;

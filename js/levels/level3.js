@@ -13,6 +13,12 @@ export const LEVEL3 = {
   height: VIEW.H * 7,
   scrollSpeed: 34,
   bossHp: 100,
+  // Thème musical : Mi mineur urbain, 122 BPM
+  music: {
+    tempo: 122,
+    bass: [52, 0, 52, 0, 55, 0, 52, 0, 50, 0, 50, 0, 57, 0, 55, 0],
+    lead: [64, 0, 62, 0, 59, 0, 62, 0, 64, 0, 67, 0, 66, 0, 62, 0],
+  },
   spawns: pack([
     [40, 'soldier', 30], [40, 'soldier', 120], [40, 'soldier', 210],
     [160, 'soldier', 70], [160, 'soldier', 180],

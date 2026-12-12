@@ -13,6 +13,12 @@ export const LEVEL6 = {
   height: VIEW.H * 8,
   scrollSpeed: 42,
   bossHp: 200,
+  // Thème musical : La mineur harmonique, 142 BPM (le plus rapide/sombre)
+  music: {
+    tempo: 142,
+    bass: [45, 0, 45, 0, 48, 0, 45, 0, 44, 0, 44, 0, 51, 0, 48, 0],
+    lead: [57, 0, 56, 0, 52, 0, 56, 0, 57, 0, 61, 0, 59, 0, 56, 0],
+  },
   spawns: pack([
     [40, 'soldier', 30], [40, 'soldier', 220], [100, 'runner', 120],
     [160, 'soldier', 60], [160, 'runner', 180], [230, 'turret', 120, 'ground'],
