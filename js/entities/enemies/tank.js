@@ -17,7 +17,7 @@ export class Tank extends Enemy {
   }
 
   update(dt, game) {
-    this.y += this.speed * dt; // avance droit vers le bas, lentement
+    this.y -= this.speed * dt; // avance droit vers le bas de l'écran, lentement
     this.shootTimer -= dt;
     if (this.shootTimer <= 0) {
       const [min, max] = TANK.FIRE_INTERVAL;

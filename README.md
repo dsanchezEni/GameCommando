@@ -27,8 +27,9 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 ## Fonctionnalités
 
 - **6 niveaux** avec thèmes procéduraux distincts et **défilement piloté par le joueur**
-  (style Commando) : l'écran remonte quand un joueur atteint le haut de l'écran,
-  sinon il reste fixe
+  (style Commando) : le joueur démarre en bas de l'écran ; quand il monte vers le haut
+  de l'écran, la vue progresse vers le haut du niveau (le décor défile vers le bas,
+  les ennemis arrivent par le haut) ; sinon l'écran reste fixe
 - **6 types d'ennemis** (soldat, coureur, tourelle, bunker destructible, jeep, tank) + un **boss hélicoptère** en fin de chaque niveau
 - **Mode 2 joueurs simultané**, chacun avec sa propre couleur (J1 vert kaki, J2 bleu)
 - Grenades à dégâts de zone, explosions, tirs aimed ennemis
@@ -68,8 +69,9 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 
 ### Règles
 
-- Montez vers le haut de l'écran pour le faire défiler ; en fin de niveau, la caméra
-  se bloque et le **boss** apparaît — détruisez-le pour passer au niveau suivant.
+- Montez vers le haut de l'écran pour faire progresser la vue vers le haut du niveau ;
+  en haut de niveau, la caméra se bloque et le **boss** apparaît — détruisez-le pour
+  passer au niveau suivant.
 - Chaque joueur a **3 vies** et une invulnérabilité temporaire après chaque coup.
 - Les ennemis vaincus rapportent des points au tireur.
 - En fin de partie (victoire ou game over), si votre score entre dans le top 10,
@@ -100,8 +102,9 @@ js/core/
   game.js                orchestrateur : machine à états, boucle à pas fixe (60 Hz),
                          entités, collisions, progression des niveaux, high-scores
   input.js               clavier, bindings J1/J2 + touches système (via e.code)
-  camera.js              défilement piloté par le joueur (ligne de déclenchement en
-                         haut d'écran) et verrouillage en fin de niveau
+  camera.js              caméra en axe monde inversé (y=0 en bas du niveau) : défilement
+                         piloté par le joueur (ligne de déclenchement en haut d'écran),
+                         verrouillage en haut de niveau pour le boss
   audio.js               effets sonores générés en WebAudio
   scores.js              high-scores persistés (localStorage, top 10 + repli mémoire)
   options.js             options persistées (volume 0-10, difficulté) + multiplicateurs

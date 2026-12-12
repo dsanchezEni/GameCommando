@@ -112,11 +112,12 @@ export class Game {
     this.boss = null;
     this.elapsed = 0;
     // Repositionnement des joueurs en bas de l'écran, côte à côte.
-    const baseY = this.camera.y + VIEW.H - 40;
+    // (axe monde inversé : bas de l'écran = petite coordonnée y monde)
+    const baseY = this.camera.y + 40;
     this.players.forEach((p, i) => {
       p.x = VIEW.W / 2 - 30 + i * 60;
       p.y = baseY;
-      p.facing = { x: 0, y: -1 }; // tir vers le haut par défaut
+      p.facing = { x: 0, y: 1 }; // tir vers le haut de l'écran par défaut
       p.cooldown = 0;
       p.invuln = PLAYER.INVULN_TIME; // petite protection au début du niveau
     });

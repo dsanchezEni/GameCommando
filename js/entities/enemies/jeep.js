@@ -18,7 +18,7 @@ export class Jeep extends Enemy {
 
   update(dt, game) {
     this.t += dt;
-    this.y += this.speed * dt;
+    this.y -= this.speed * dt; // descend (vers le bas de l'écran)
     this.x += Math.sin(this.t * 2.2) * JEEP.WOBBLE * dt; // trajectoire en zigzag
     this.shootTimer -= dt;
     if (this.shootTimer <= 0) {

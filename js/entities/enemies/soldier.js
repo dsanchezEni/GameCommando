@@ -15,7 +15,7 @@ export class Soldier extends Enemy {
   }
 
   update(dt, game) {
-    this.y += this.speed * dt;
+    this.y -= this.speed * dt; // descend dans le monde (vers le bas de l'écran)
     this.shootTimer -= dt;
     if (this.shootTimer <= 0) {
       this.shootTimer = 1.6 + Math.random() * 1.2; // tir suivant dans 1,6 à 2,8 s

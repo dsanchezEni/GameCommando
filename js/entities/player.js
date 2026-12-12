@@ -29,7 +29,8 @@ export class Player extends Entity {
     this.score = 0;
     this.cooldown = 0;   // temps restant avant de pouvoir retirer
     this.invuln = 0;     // temps d'invulnérabilité restant
-    this.facing = { x: 0, y: -1 }; // direction du tir / des grenades
+    // y monde croissant = vers le HAUT de l'écran : facing "haut" = +y
+    this.facing = { x: 0, y: 1 }; // direction du tir / des grenades
   }
 
   /** Un joueur est "actif" s'il est vivant et a encore des vies. */
@@ -42,8 +43,9 @@ export class Player extends Entity {
     const p = this.index;
 
     // --- Déplacement : somme des directions pressées, normalisée ---
+    // (axe monde inversé : "haut" = +y, car y=0 est en bas du niveau)
     let dx = (this.input.down(p, 'right') ? 1 : 0) - (this.input.down(p, 'left') ? 1 : 0);
-    let dy = (this.input.down(p, 'down') ? 1 : 0) - (this.input.down(p, 'up') ? 1 : 0);
+    let dy = (this.input.down(p, 'up') ? 1 : 0) - (this.input.down(p, 'down') ? 1 : 0);
     if (dx !== 0 || dy !== 0) {
       const len = Math.hypot(dx, dy);
       dx /= len;

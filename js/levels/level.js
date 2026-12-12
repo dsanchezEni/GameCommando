@@ -44,34 +44,39 @@ export class Level {
     this.theme = THEMES[config.theme] || THEMES.jungle;
     this.music = config.music ?? null; // motif musical du niveau (voir audio.js)
     this.bossHp = config.bossHp ?? 60;
-    // Copie triée par y et remise à zéro des flags de spawn.
+    // Copie triée et remise à zéro des flags de spawn. Dans les configs, y est
+    // directement la coordonnée monde (y=0 en BAS du niveau, axe inversé :
+    // y croissant = vers le haut du niveau).
     this.spawns = (config.spawns || [])
       .slice()
       .sort((a, b) => a.y - b.y)
-      .map((s) => ({ ...s, done: false }));
+      .map((s) => ({ ...s, worldY: s.y, done: false }));
     this.bossSpawned = false;
   }
 
   /**
-   * Fait apparaître les ennemis dont la position monde est atteinte par la
-   * caméra, et déclenche le boss quand la caméra est arrivée en fin de niveau.
+   * Fait apparaître les ennemis quand la caméra les atteint (ils entrent par
+   * le HAUT de l'écran, puisque le décor défile vers le bas), et déclenche
+   * le boss quand la caméra est arrivée en haut du niveau.
    */
   update(dt, game) {
     const cam = game.camera;
     for (const s of this.spawns) {
       if (s.done) continue;
-      // 'top' : déclenché quand la caméra atteint y (l'ennemi apparaît en haut).
-      // 'ground' : déclenché quand la position entre dans le viewport par le bas.
-      const visible = s.entry === 'ground' ? s.y - cam.y <= VIEW.H - 16 : cam.y >= s.y;
+      // 'top' : l'ennemi marche, il apparaît juste au-dessus du viewport.
+      // 'ground' : l'objet est posé à sa position monde, visible dans le viewport.
+      const visible =
+        s.entry === 'ground' ? cam.y >= s.worldY - 16 : cam.y >= s.worldY - VIEW.H - 8;
       if (!visible) continue;
       s.done = true;
-      game.spawnEnemy(s);
+      const spawnY = s.entry === 'ground' ? s.worldY : cam.y + VIEW.H + 8;
+      game.spawnEnemy({ type: s.type, x: s.x, y: spawnY });
     }
-    // Fin du niveau : on verrouille la caméra et on fait apparaître le boss.
+    // Haut du niveau atteint : on verrouille la caméra et on fait apparaître le boss.
     if (!this.bossSpawned && cam.atEnd) {
       this.bossSpawned = true;
       cam.lock();
-      game.boss = new Boss(VIEW.W / 2 - 12, cam.y - 20, this.bossHp);
+      game.boss = new Boss(VIEW.W / 2 - 12, cam.y + VIEW.H + 20, this.bossHp); // au-dessus du viewport
       // La difficulté s'applique aussi au boss (multiplicateur de HP).
       const mult = game.options?.difficulty?.hp ?? 1;
       game.boss.hp = Math.max(1, Math.round(game.boss.hp * mult));
@@ -93,7 +98,8 @@ export class Level {
     for (let wy = startRow; wy < camera.y + VIEW.H + 16; wy += 16) {
       for (let wx = 0; wx < VIEW.W; wx += 16) {
         const h = hash2(wx, wy); // hash déterministe de la tuile monde
-        const sy = wy - camera.y; // conversion en coordonnée écran
+        // axe monde inversé : screenY = VIEW.H - (worldY - camY)
+        const sy = VIEW.H - (wy - camera.y); // conversion en coordonnée écran
         if (h < 0.22) {
           // dalle de sol plus sombre
           ctx.fillStyle = t.patch;

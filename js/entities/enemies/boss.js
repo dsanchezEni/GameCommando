@@ -23,8 +23,9 @@ export class Boss extends Enemy {
 
   update(dt, game) {
     this.t += dt;
-    // Phase d'entrée : descente vers sa hauteur de vol, puis vol sinusoïdal.
-    const targetY = game.camera.y + 34;
+    // Phase d'entrée : descente vers sa hauteur de vol (près du haut de
+    // l'écran), puis vol sinusoïdal. Axe monde inversé : haut = y grand.
+    const targetY = game.camera.y + VIEW.H - 34;
     this.y += (targetY - this.y) * Math.min(1, dt * 2); // easing doux
     this.x = VIEW.W / 2 - this.w / 2 + Math.sin(this.t * 1.6) * 70;
 
