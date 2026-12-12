@@ -26,7 +26,9 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 
 ## Fonctionnalités
 
-- **6 niveaux** avec défilement vertical automatique et thèmes procéduraux distincts
+- **6 niveaux** avec thèmes procéduraux distincts et **défilement piloté par le joueur**
+  (style Commando) : l'écran remonte quand un joueur atteint le haut de l'écran,
+  sinon il reste fixe
 - **6 types d'ennemis** (soldat, coureur, tourelle, bunker destructible, jeep, tank) + un **boss hélicoptère** en fin de chaque niveau
 - **Mode 2 joueurs simultané**, chacun avec sa propre couleur (J1 vert kaki, J2 bleu)
 - Grenades à dégâts de zone, explosions, tirs aimed ennemis
@@ -66,8 +68,8 @@ Puis ouvrir **http://localhost:8000** dans un navigateur moderne.
 
 ### Règles
 
-- Survivez aux vagues d'ennemis de chaque zone ; en fin de niveau, la caméra se
-  bloque et le **boss** apparaît — détruisez-le pour passer au niveau suivant.
+- Montez vers le haut de l'écran pour le faire défiler ; en fin de niveau, la caméra
+  se bloque et le **boss** apparaît — détruisez-le pour passer au niveau suivant.
 - Chaque joueur a **3 vies** et une invulnérabilité temporaire après chaque coup.
 - Les ennemis vaincus rapportent des points au tireur.
 - En fin de partie (victoire ou game over), si votre score entre dans le top 10,
@@ -98,7 +100,8 @@ js/core/
   game.js                orchestrateur : machine à états, boucle à pas fixe (60 Hz),
                          entités, collisions, progression des niveaux, high-scores
   input.js               clavier, bindings J1/J2 + touches système (via e.code)
-  camera.js              défilement vertical et verrouillage en fin de niveau
+  camera.js              défilement piloté par le joueur (ligne de déclenchement en
+                         haut d'écran) et verrouillage en fin de niveau
   audio.js               effets sonores générés en WebAudio
   scores.js              high-scores persistés (localStorage, top 10 + repli mémoire)
   options.js             options persistées (volume 0-10, difficulté) + multiplicateurs

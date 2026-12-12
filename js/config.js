@@ -57,6 +57,13 @@ export const EXPLOSION = {
 /** Vitesse de défilement vertical par défaut des niveaux (px/s). */
 export const SCROLL_SPEED = 30;
 
+/**
+ * Ligne de déclenchement du défilement piloté par le joueur : quand un joueur
+ * actif atteint cette hauteur (en px depuis le haut de l'écran) ou au-dessus,
+ * la caméra remonte à SCROLL_SPEED. Sinon l'écran reste fixe.
+ */
+export const SCROLL_TRIGGER = 64;
+
 /** Constantes des pickups (bonus lâchés par les ennemis vaincus). */
 export const PICKUP = {
   W: 10,

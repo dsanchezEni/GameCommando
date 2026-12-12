@@ -1,9 +1,10 @@
-import { VIEW } from '../config.js';
+import { VIEW, SCROLL_TRIGGER } from '../config.js';
 
 /**
- * Caméra à défilement vertical : le monde défile vers le bas à vitesse
- * constante et le joueur reste dans le viewport. En fin de niveau, la caméra
- * se verrouille (lock) pour laisser place au combat de boss.
+ * Caméra à défilement vertical piloté par le joueur (style Commando) :
+ * l'écran remonte uniquement quand un joueur actif atteint la ligne de
+ * déclenchement SCROLL_TRIGGER en haut du viewport. En fin de niveau, la
+ * caméra se verrouille (lock) pour laisser place au combat de boss.
  *
  * Coordonnées : le monde a des coordonnées absolues (y = 0 en haut du niveau),
  * l'écran s'obtient par soustraction de la position caméra.
@@ -19,10 +20,17 @@ export class Camera {
     this.locked = false;
   }
 
-  /** Avance la caméra vers le bas, sans dépasser la fin du niveau. */
-  update(dt, scrollSpeed) {
-    if (this.locked) return;
-    this.y = Math.min(this.y + scrollSpeed * dt, this.maxY);
+  /**
+   * Fait remonter la caméra si le joueur le plus haut est au-dessus de la
+   * ligne de déclenchement. Sans dépasser la fin du niveau.
+   * @param players joueurs actifs du moment
+   */
+  updateFollow(dt, scrollSpeed, players) {
+    if (this.locked || players.length === 0) return;
+    const topScreenY = Math.min(...players.map((p) => this.toScreenY(p.y)));
+    if (topScreenY < SCROLL_TRIGGER) {
+      this.y = Math.min(this.y + scrollSpeed * dt, this.maxY);
+    }
   }
 
   /** Verrouille la caméra en fin de niveau (combat de boss). */

@@ -200,8 +200,11 @@ export class Game {
           this.state = 'paused';
         } else {
           this.elapsed += dt;
-          this.camera.update(dt, this.level.scrollSpeed); // défilement auto
-          this.level.update(dt, this);                     // spawns + boss
+          // Défilement piloté par le joueur : la caméra remonte quand un
+          // joueur actif atteint le haut de l'écran (style Commando).
+          const activePlayers = this.players.filter((p) => p.active);
+          this.camera.updateFollow(dt, this.level.scrollSpeed, activePlayers);
+          this.level.update(dt, this); // spawns + boss
           for (const e of this.entities) e.update(dt, this);
           this.resolveCollisions();
           this.entities = this.entities.filter((e) => e.alive); // ramasse-miettes
