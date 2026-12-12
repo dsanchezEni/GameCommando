@@ -1,0 +1,9 @@
+{
+  "name": "secret-command-web",
+  "version": "0.1.0",
+  "description": "Clone navigateur de Secret Command (Master System, 1987) en HTML/CSS/JS vanilla.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server -p 8000 -c-1"
+  }
+}
